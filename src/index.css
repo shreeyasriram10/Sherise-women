@@ -1,0 +1,245 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@500;600;700&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --pastel-pink: #fce7f3;
+  --pastel-purple: #ede9fe;
+  --pastel-lavender: #f3e8ff;
+  --text-main: #5b2d82;
+  --text-soft: #6b7280;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  overflow: auto;
+}
+
+body {
+  margin: 0;
+  min-height: 100%;
+  font-family: "Inter", sans-serif;
+  color: var(--text-main);
+  background:
+    radial-gradient(circle at 12% 18%, rgba(244, 114, 182, 0.18), transparent 34%),
+    radial-gradient(circle at 86% 12%, rgba(168, 85, 247, 0.16), transparent 32%),
+    radial-gradient(circle at 40% 92%, rgba(196, 181, 253, 0.22), transparent 40%),
+    linear-gradient(160deg, #fdf2f8 0%, #ede9fe 50%, #f3e8ff 100%);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: "Poppins", sans-serif;
+}
+
+.soft-panel {
+  background: rgba(255, 255, 255, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(12px);
+}
+
+.star-layer {
+  background-image:
+    radial-gradient(circle at 25% 30%, rgba(244, 114, 182, 0.1), transparent 22%),
+    radial-gradient(circle at 75% 25%, rgba(168, 85, 247, 0.1), transparent 20%),
+    radial-gradient(circle at 60% 70%, rgba(196, 181, 253, 0.16), transparent 24%);
+  opacity: 0.85;
+}
+
+.tier-card {
+  border-radius: 30px;
+  border: 1px solid rgba(255, 255, 255, 0.68);
+  background: rgba(255, 255, 255, 0.5);
+  box-shadow:
+    0 18px 36px rgba(124, 58, 237, 0.12),
+    0 0 0 1px rgba(255, 255, 255, 0.5) inset;
+  backdrop-filter: blur(14px);
+  transition: transform 300ms ease, box-shadow 300ms ease;
+}
+
+.tier-card:hover {
+  transform: scale(1.02);
+  box-shadow:
+    0 24px 44px rgba(124, 58, 237, 0.18),
+    0 0 0 1px rgba(255, 255, 255, 0.7) inset;
+}
+
+.fade-up {
+  animation: fade-up 850ms ease forwards;
+}
+
+.float-slow {
+  animation: float-slow 6.5s ease-in-out infinite;
+}
+
+.pulse-neon {
+  animation: pulse-neon 2.8s ease-in-out infinite;
+}
+
+.sound-wave {
+  animation: sound-wave 1.6s ease-in-out infinite;
+}
+
+.carousel-snap {
+  scroll-snap-type: x mandatory;
+}
+
+.snap-card {
+  scroll-snap-align: center;
+}
+
+.modal-overlay {
+  animation: modal-fade 220ms ease forwards;
+}
+
+.modal-panel {
+  position: relative;
+  animation: modal-pop 260ms ease forwards;
+  transform-origin: center;
+}
+
+.emergency-badge {
+  animation: emergency-pulse 1.8s ease-in-out infinite;
+}
+
+.verification-loader {
+  position: relative;
+  overflow: hidden;
+}
+
+.verification-loader::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  animation: verification-sheen 1.5s ease-in-out infinite;
+}
+
+@keyframes slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-slide-down {
+  animation: slide-down 300ms ease-out forwards;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes pulse-neon {
+  0%,
+  100% {
+    box-shadow: 0 0 20px rgba(244, 114, 182, 0.18);
+  }
+
+  50% {
+    box-shadow: 0 0 34px rgba(168, 85, 247, 0.28);
+  }
+}
+
+@keyframes sound-wave {
+  0%,
+  100% {
+    transform: scaleY(0.4);
+    opacity: 0.5;
+  }
+
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes modal-fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modal-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes emergency-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 10px 30px rgba(255, 0, 0, 0.32),
+      0 0 0 rgba(255, 0, 0, 0.15);
+  }
+
+  50% {
+    box-shadow:
+      0 12px 36px rgba(255, 0, 0, 0.42),
+      0 0 0 10px rgba(255, 0, 0, 0.06);
+  }
+}
+
+@keyframes verification-sheen {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@media (max-width: 640px) {
+  body {
+    background:
+      radial-gradient(circle at 25% 8%, rgba(244, 114, 182, 0.16), transparent 45%),
+      linear-gradient(165deg, #fdf2f8 0%, #ede9fe 60%, #f3e8ff 100%);
+  }
+}

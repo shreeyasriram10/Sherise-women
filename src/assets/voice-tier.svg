@@ -1,0 +1,50 @@
+<svg width="800" height="980" viewBox="0 0 800 980" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bg" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(400 260) rotate(90) scale(760 620)">
+      <stop offset="0" stop-color="#3A136B"/>
+      <stop offset="1" stop-color="#0F0221"/>
+    </radialGradient>
+    <radialGradient id="micGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(400 370) rotate(90) scale(180)">
+      <stop offset="0" stop-color="#EAB8FF" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#A855F7" stop-opacity="0.1"/>
+    </radialGradient>
+    <filter id="blur" x="-80" y="-80" width="960" height="1140" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="20"/>
+    </filter>
+  </defs>
+  <rect width="800" height="980" rx="42" fill="url(#bg)"/>
+
+  <g opacity="0.35" filter="url(#blur)">
+    <circle cx="145" cy="790" r="70" fill="#B66DFF"/>
+    <circle cx="640" cy="760" r="90" fill="#F0ABFC"/>
+  </g>
+
+  <circle cx="400" cy="370" r="138" fill="url(#micGlow)"/>
+  <circle cx="400" cy="370" r="95" fill="none" stroke="#D8A3FF" stroke-opacity="0.75" stroke-width="4"/>
+  <circle cx="400" cy="370" r="72" fill="#431A75" stroke="#E7C0FF" stroke-opacity="0.65"/>
+
+  <rect x="380" y="336" width="40" height="54" rx="20" fill="#F4D6FF"/>
+  <rect x="392" y="392" width="16" height="26" rx="8" fill="#F4D6FF"/>
+  <path d="M360 383C360 406.196 378.804 425 402 425C425.196 425 444 406.196 444 383" stroke="#F4D6FF" stroke-width="8" stroke-linecap="round"/>
+
+  <g stroke="#C88CFF" stroke-width="6" stroke-linecap="round" opacity="0.9">
+    <path d="M198 360C240 334 290 330 334 350"/>
+    <path d="M162 390C222 348 286 342 344 370" opacity="0.7"/>
+    <path d="M602 360C560 334 510 330 466 350"/>
+    <path d="M638 390C578 348 514 342 456 370" opacity="0.7"/>
+  </g>
+
+  <g fill="#E9C9FF" fill-opacity="0.72" font-family="Inter, Arial" font-size="46" font-weight="700">
+    <text x="95" y="205">Tamil</text>
+    <text x="530" y="230">English</text>
+    <text x="540" y="520">Telugu</text>
+  </g>
+
+  <g fill="#F1D8FF" opacity="0.8">
+    <circle cx="142" cy="138" r="6"/>
+    <circle cx="612" cy="124" r="5"/>
+    <circle cx="670" cy="305" r="4"/>
+    <circle cx="95" cy="340" r="5"/>
+    <circle cx="480" cy="154" r="3"/>
+  </g>
+</svg>
