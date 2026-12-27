@@ -16,7 +16,7 @@ There are also health guides, a legal rights page and free helplines, which keep
 
 ## Run it
 
-You need Node.js 20 or newer.
+You need Node.js 22 (or 20.19 and newer).
 
 ```bash
 npm install
