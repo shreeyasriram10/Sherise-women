@@ -93,7 +93,8 @@ test("written turns reach the model with rules on top, and unknown actions are d
 test("a provider failure or a used-up day gives a calm message and no provider details", async () => {
   const broken = await start({ provider: () => [402, { error: "SECRET-BILLING-DETAIL" }] });
   try {
-    const answer = await broken.call("POST", "/companion/session", {});
+    assert.deepEqual((await broken.call("POST", "/companion/session", {})).body, { kind: "turns" });
+    const answer = await broken.call("POST", "/companion/turn", { messages: [{ role: "user", content: "hello" }] });
     assert.equal(answer.status, 503);
     assert.ok(!answer.text.includes("BILLING"));
   } finally { await broken.stop(); }

@@ -93,8 +93,9 @@ export function companionRoutes(app, { store, ai, companionLimit, turnLimit }) {
     let response;
     try { response = await fetch(gateway + path, { method: "POST", headers, body: JSON.stringify(body), signal: AbortSignal.timeout(25000) }); } catch { response = null; }
     if (response?.ok) return response.json();
-    // The status only: a provider's error can repeat what she said.
-    console.error("Companion provider answered", response?.status ?? "nothing", "for", path);
+    // Opening a session carries none of her words, so its reason is safe to log. Any other error can repeat what she said.
+    const problem = (await response?.json().catch(() => null))?.error;
+    console.error("Companion provider answered", response?.status ?? "nothing", "for", path, problem?.type ?? "", path.includes("client-secrets") ? String(problem?.message ?? "").slice(0, 300) : "");
     throw new ApiError(503, "Asha cannot talk right now. Please use the buttons.");
   };
   const context = async (req) => ({
@@ -107,7 +108,9 @@ export function companionRoutes(app, { store, ai, companionLimit, turnLimit }) {
     const headers = ready(req);
     if (ai.mode === "turns") return res.json({ kind: "turns" });
     allow();
-    const secret = await ask("/v1/realtime/client-secrets", headers, { model: ai.model, expiresIn: 60 });
+    // If live voice is refused, the written model with the browser's own voice may still work.
+    const secret = await ask("/v1/realtime/client-secrets", headers, { model: ai.model, expiresIn: 60 }).catch(() => null);
+    if (!secret?.token) return res.json({ kind: "turns" });
     const rate = ai.model.startsWith("google/") ? 16000 : 24000;
     res.json({
       kind: "live", token: secret.token, url: `${gateway.replace(/^http/, "ws")}/v4/ai/realtime-model?ai-model-id=${encodeURIComponent(ai.model)}`,
