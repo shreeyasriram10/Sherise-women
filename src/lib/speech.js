@@ -1,3 +1,5 @@
+import { pickVoice, pitchFor } from "./voices.js";
+
 let voicesReady = null;
 function loadVoices() {
   const synth = window.speechSynthesis;
@@ -34,6 +36,7 @@ function say(text, language, voice, onStart) {
     if (voice) utterance.voice = voice;
     utterance.lang = voice?.lang ?? `${language}-IN`;
     utterance.rate = 0.9;
+    utterance.pitch = pitchFor(voice);
     utterance.onstart = () => onStart?.();
     utterance.onend = () => resolve(true);
     utterance.onerror = () => resolve(false);
@@ -52,8 +55,7 @@ export async function readAloud(chunks, { onChunk } = {}) {
   const voices = await loadVoices();
   let spoken = false;
   for (const chunk of chunks) {
-    const matching = voices.filter((item) => item.lang.toLowerCase().startsWith(chunk.language));
-    const voice = matching.find((item) => /in$/i.test(item.lang)) ?? matching[0];
+    const voice = pickVoice(voices, chunk.language);
     // An empty list can still mean the phone will speak, so that case is tried. A list without this language will not.
     if (voices.length && !voice) continue;
     if (mine !== turn) return "stopped";

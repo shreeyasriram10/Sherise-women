@@ -103,7 +103,7 @@ export function CompanionProvider({ children }) {
       if (!alive()) { opened?.end(); return; }
       engine.current = opened;
       setMic(opened.hasMic());
-    } catch { if (alive()) end("resting"); }
+    } catch { if (alive()) { end(); setView("closed"); setSimple(true); } } // no AI today: the simple voice opens by itself
   }, [actions, end, feel, makeRoom, voice.stop]);
 
   // Leaving the tab turns the microphone off at once, and ends the talk soon after.

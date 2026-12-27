@@ -53,7 +53,7 @@ export function createApp({ store, documents, deskKey, allowedOrigin = "", limit
     next();
   });
 
-  app.get("/api/config", (_req, res) => res.json({ categories: CATEGORIES, volunteerRoles: VOLUNTEER_ROLES, pollSeconds, demo: Boolean(demoPassword), companion: Boolean(ai) }));
+  app.get("/api/config", (_req, res) => res.json({ categories: CATEGORIES, volunteerRoles: VOLUNTEER_ROLES, pollSeconds, demo: Boolean(demoPassword), companion: app.locals.companionReady() }));
   app.get("/api/stats", async (_req, res) => {
     res.json(
       await store.read((data) => ({

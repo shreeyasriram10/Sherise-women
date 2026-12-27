@@ -93,7 +93,9 @@ test("written turns reach the model with rules on top, and unknown actions are d
 test("a provider failure or a used-up day gives a calm message and no provider details", async () => {
   const broken = await start({ provider: () => [402, { error: "SECRET-BILLING-DETAIL" }] });
   try {
-    assert.deepEqual((await broken.call("POST", "/companion/session", {})).body, { kind: "turns" });
+    assert.equal((await broken.call("GET", "/config")).body.companion, true);
+    assert.equal((await broken.call("POST", "/companion/session", {})).status, 503);
+    assert.equal((await broken.call("GET", "/config")).body.companion, false); // the simple voice is offered instead
     const answer = await broken.call("POST", "/companion/turn", { messages: [{ role: "user", content: "hello" }] });
     assert.equal(answer.status, 503);
     assert.ok(!answer.text.includes("BILLING"));
@@ -103,6 +105,11 @@ test("a provider failure or a used-up day gives a calm message and no provider d
     for (let i = 0; i < 4; i += 1) assert.equal((await site.call("POST", "/companion/session", {})).status, 200);
     assert.equal((await site.call("POST", "/companion/session", {})).status, 503);
   } finally { await site.stop(); }
+});
+
+test("when only live voice is refused, the written model takes over", async () => {
+  const site = await start({ provider: (url) => (url.includes("client-secrets") ? [403, { error: { type: "forbidden" } }] : [200, { choices: [{ message: { content: "ok" } }] }]) });
+  try { assert.deepEqual((await site.call("POST", "/companion/session", {})).body, { kind: "turns" }); } finally { await site.stop(); }
 });
 
 test("answers that do not fit the form are refused, and what is missing is named", () => {
@@ -119,4 +126,30 @@ test("the companion's buttons are translated into all four languages", () => {
     assert.equal(texts.length, 4, key);
     assert.match(texts[1], /[\u0B80-\u0BFF]/, key); assert.match(texts[2], /[\u0C00-\u0C7F]/, key); assert.match(texts[3], /[\u0900-\u097F]/, key);
   }
+});
+
+test("a woman's voice is chosen whenever the device has one", async () => {
+  const { pickVoice, pitchFor } = await import("../../src/lib/voices.js");
+  const v = (name, lang) => ({ name, lang });
+  const windows = [v("Microsoft Ravi - English (India)", "en-IN"), v("Microsoft Heera - English (India)", "en-IN"), v("Microsoft Valluvar - Tamil (India)", "ta-IN"), v("Microsoft Mohan Online (Natural) - Telugu (India)", "te-IN"), v("Microsoft Shruti Online (Natural) - Telugu (India)", "te-IN"), v("Microsoft Hemant - Hindi (India)", "hi-IN"), v("Google हिन्दी", "hi-IN")];
+  assert.match(pickVoice(windows, "en").name, /Heera/);
+  assert.match(pickVoice(windows, "te").name, /Shruti/);
+  assert.match(pickVoice(windows, "hi").name, /Google/);
+  assert.ok(pitchFor(pickVoice(windows, "ta")) > 1.3); // only a man's voice there, so it is raised
+  assert.match(pickVoice([v("Rishi", "en-IN"), v("Samantha", "en-US")], "en").name, /Samantha/);
+  assert.match(pickVoice([v("Microsoft Valluvar", "ta-IN"), v("Microsoft Pallavi Online", "ta-IN")], "ta").name, /Pallavi/);
+  assert.equal(pickVoice([v("English India", "en_IN")], "en").lang, "en_IN");
+  assert.equal(pickVoice(windows, "ml"), undefined);
+});
+
+test("words of danger are found, and ordinary words are not mistaken for them", async () => {
+  const { findSignal } = await import("../../src/lib/signals.js");
+  const { understand } = await import("../../src/lib/commands.js");
+  for (const text of ["I don’t want to live", "I want to die.", "எனக்கு வாழப் பிடிக்கல", "சாகணும் போல இருக்கு", "బతకాలని లేదు", "मैं मर जाना चाहती हूँ", "जीना नहीं चाहती"]) assert.equal(findSignal(text), "crisis", text);
+  for (const text of ["He beats me", "help me!", "Please help me", "I am scared", "என் கணவர் அடிக்கிறார்", "నన్ను కొడుతున్నాడు", "वह मुझे मारता है"]) assert.equal(findSignal(text), "danger", text);
+  assert.equal(findSignal("I feel sad"), "mind");
+  for (const text of ["Help me with a loan", "the ambassador came", "help"]) assert.equal(findSignal(text), "none", text);
+  assert.notEqual(findSignal("baby heartbeat"), "danger");
+  assert.deepEqual(understand("help me get a loan"), { urgent: "", place: "/resources" });
+  assert.equal(understand("help").place, "/get-help");
 });

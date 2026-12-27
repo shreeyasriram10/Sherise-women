@@ -1,4 +1,4 @@
-import { findSignal } from "./signals.js";
+import { findSignal, says } from "./signals.js";
 
 // Words that open a page, most specific first ("scholarship" contains the Tamil word for "help").
 const PLACES = [
@@ -17,7 +17,7 @@ const PLACES = [
 export function understand(text) {
   const said = text.toLowerCase();
   const signal = findSignal(said);
-  const place = PLACES.find(([, words]) => words.some((word) => said.includes(word)))?.[0] ?? "";
+  const place = PLACES.find(([, words]) => words.some((word) => says(said, word)))?.[0] ?? "";
   // A long sentence is her story, not the name of a page.
   const isStory = said.trim().split(/\s+/).length > 6;
   return { urgent: signal === "danger" || signal === "crisis" ? signal : "", place: isStory ? "" : place };
