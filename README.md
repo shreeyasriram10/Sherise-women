@@ -2,6 +2,8 @@
 
 A women's support platform for Tamil, Telugu and English speakers. A woman can ask for help without giving her name, and a reviewed volunteer writes back to her.
 
+**Live demo:** https://she-risee.vercel.app (use *Try the Member demo* or *Try the Volunteer demo*)
+
 Forked from [yuvansankarys07-ctrl/SheRise](https://github.com/yuvansankarys07-ctrl/SheRise), built by Team Checkmates.
 
 ## What it does
