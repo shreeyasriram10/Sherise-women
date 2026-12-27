@@ -49,7 +49,7 @@ export function createActions({ go, getUser, onEmergency, onMood }) {
   const run = {
     open_page: ({ page }) => openPage(page),
     show_emergency: ({ kind }) => { onEmergency(kind === "crisis" ? "crisis" : "danger"); return { ok: true, shown: "112, 181 and 14416 as large call buttons. She must press one herself; you cannot call." }; },
-    set_expression: ({ mood }) => { onMood({ warm: "glad", caring: "comfort", unsure: "unsure" }[mood] ?? ""); return { ok: true }; },
+    set_expression: ({ mood }) => { onMood({ warm: "glad", caring: "comfort", calm: "attend", unsure: "unsure" }[mood] ?? ""); return { ok: true }; },
     read_form: async () => { const form = await findForm(); return form ? { ok: true, ...describe(form) } : { ok: false, reason: "No form is open. Open get_help or volunteer_registration first." }; },
     fill_form: async (given) => {
       const form = await findForm();
