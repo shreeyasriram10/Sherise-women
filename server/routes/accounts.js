@@ -31,7 +31,7 @@ const volunteerFields = (body) => ({
   availability: text(body.availability, { field: "Availability", min: 2, max: 120 })
 });
 
-export function accountRoutes(app, { store, documents, submitLimit, guessLimit }) {
+export function accountRoutes(app, { store, documents, submitLimit, guessLimit, demoLimit, demo }) {
   async function createUser(req, res, role, extra) {
     const body = req.body ?? {};
     const name = username(body.username);
@@ -74,6 +74,19 @@ export function accountRoutes(app, { store, documents, submitLimit, guessLimit }
     res.json({ user: selfView(user) });
   });
 
+  // One tap opens a demo account, so its password never has to be shown to anyone.
+  app.post("/api/auth/demo", demoLimit, async (req, res) => {
+    if (!demo) throw new ApiError(404, "Demo accounts are not switched on.");
+    const role = oneOf(req.body?.role, ["member", "volunteer"], "Demo account");
+    const { user, token } = await store.update((data) => {
+      const found = data.users.find((entry) => entry.demo && entry.role === role);
+      if (!found) throw new ApiError(404, "Demo accounts are not switched on.");
+      return { user: selfView(found), token: startSession(data, found.id) };
+    });
+    setSessionCookie(req, res, token);
+    res.json({ user });
+  });
+
   app.post("/api/auth/logout", async (req, res) => {
     const id = hashSecret(readSessionToken(req));
     await store.update((data) => { data.sessions = data.sessions.filter((entry) => entry.id !== id); });
@@ -106,6 +119,8 @@ export function accountRoutes(app, { store, documents, submitLimit, guessLimit }
     res.json({
       user: await store.update((data) => {
         const user = requireUser(data, req);
+        // Everyone who tries the demo shares it, so it keeps no personal words.
+        if (user.demo && ["displayName", "location", "intro", "availability"].some((name) => body[name] !== undefined && body[name] !== (user[name] ?? user.volunteer?.[name]))) throw new ApiError(403, "This is off for the demo account.");
         if (body.displayName !== undefined) {
           // A checked name must stay the checked name.
           if (user.role === "volunteer" && user.volunteer.identityCheck === "Passed") throw new ApiError(409, "Your name has been checked. Ask the support desk to change it.");

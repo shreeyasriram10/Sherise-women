@@ -3,13 +3,13 @@
 @tailwind utilities;
 
 @layer base {
-  html { scroll-padding-top: 6rem; }
+  html { scroll-padding-top: 6rem; scroll-padding-bottom: 6.5rem; }
   body {
     @apply bg-plum-50 font-sans text-ink antialiased;
-    background-image: radial-gradient(60rem 40rem at 100% -10%, #fbdce9 0%, transparent 60%), radial-gradient(50rem 40rem at -15% 20%, #e9def9 0%, transparent 60%), radial-gradient(50rem 40rem at 110% 70%, #fdeccf 0%, transparent 55%);
+    background-image: radial-gradient(60rem 40rem at 100% -10%, #ffc9dd 0%, transparent 60%), radial-gradient(50rem 40rem at -15% 20%, #d9cbff 0%, transparent 60%), radial-gradient(50rem 40rem at 110% 75%, #ffdca3 0%, transparent 55%), radial-gradient(45rem 36rem at -10% 100%, #bdeedd 0%, transparent 60%);
     background-attachment: fixed;
   }
-  h1, h2, h3 { @apply font-semibold text-plum-900; text-wrap: balance; }
+  h1, h2, h3 { @apply min-w-0 font-semibold text-plum-900; text-wrap: balance; overflow-wrap: anywhere; }
   h1 { @apply text-3xl leading-tight sm:text-4xl sm:leading-tight; }
   h2 { @apply text-2xl leading-snug sm:text-[1.75rem]; }
   h3 { @apply text-lg leading-snug; }
@@ -30,6 +30,10 @@
   .hint { @apply text-sm font-normal text-ink-soft; }
   .link[class*="min-h"]:not(summary) { @apply inline-flex items-center; }
   .link { @apply font-semibold text-plum-700 underline underline-offset-4 hover:text-plum-900; }
+  .mic { @apply inline-flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-xl bg-[#4a3fa3] text-white transition hover:bg-[#372e80] active:scale-95; }
+  .mic-on { @apply animate-pulse bg-alert-600 hover:bg-alert-700; }
+  .ribbon { height: 8px; background: linear-gradient(90deg, #b4235a 0 14.3%, #d9772b 0 28.6%, #f7b32b 0 42.9%, #2b7d4b 0 57.1%, #0b8a94 0 71.4%, #4a3fa3 0 85.7%, #8a4076 0); }
+  .speaking { @apply rounded-lg !text-ink outline outline-4 outline-offset-4 outline-marigold-500; background-color: #ffe9b8 !important; }
   .skeleton { @apply animate-shimmer rounded-2xl bg-[linear-gradient(90deg,#f7e8f2,#fff,#f7e8f2)] bg-[length:200%_100%]; }
   .reveal { @apply translate-y-6 opacity-0 transition duration-700 ease-out; }
   .reveal.shown { @apply translate-y-0 opacity-100; }
@@ -47,4 +51,10 @@
 }
 @media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
   .glass { @apply bg-white; backdrop-filter: none; }
+}
+
+/* Tamil and Telugu words are long. Smaller headings on phones keep each word whole. */
+@media (max-width: 430px) {
+  html:is(:lang(ta), :lang(te)) h1 { font-size: 1.5rem !important; line-height: 1.35 !important; }
+  html:is(:lang(ta), :lang(te)) h2 { font-size: 1.25rem !important; line-height: 1.4 !important; }
 }

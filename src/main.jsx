@@ -9,6 +9,7 @@ import App from "./App";
 import { LanguageProvider } from "./i18n";
 import { AccountProvider } from "./lib/account";
 import { MotionProvider } from "./lib/motion";
+import { VoiceProvider } from "./lib/voice";
 import "./index.css";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
@@ -16,7 +17,7 @@ ReactDOM.createRoot(document.getElementById("root")).render(
     <LanguageProvider>
       <MotionProvider>
         <AccountProvider>
-          <BrowserRouter><App /></BrowserRouter>
+          <BrowserRouter><VoiceProvider><App /></VoiceProvider></BrowserRouter>
         </AccountProvider>
       </MotionProvider>
     </LanguageProvider>

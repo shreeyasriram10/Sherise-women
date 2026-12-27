@@ -28,6 +28,7 @@ export function safetyRoutes(app, { store }) {
     res.json(
       await store.update((data) => {
         const user = requireUser(data, req, "member");
+        if (user.demo) throw new ApiError(403, "This is off for the demo account.");
         const body = req.body ?? {};
         if (body.remove === true) delete user.trustedContact;
         else {

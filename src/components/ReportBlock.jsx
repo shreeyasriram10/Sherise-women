@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useLanguage } from "../i18n";
 import { api } from "../lib/api";
 import Notice from "./Notice";
+import VoiceInput from "./VoiceInput";
 
 /** Reports go to the support desk only. Blocking ends the contact straight away. */
 function ReportBlock({ id, who, onChange }) {
@@ -20,7 +21,7 @@ function ReportBlock({ id, who, onChange }) {
       {step === "report" ? (
         <form className="space-y-3" onSubmit={(event) => { event.preventDefault(); run(() => api.caseAction(id, "report", { details }), "report.done"); }}>
           <label className="label">{t("report.what")}<span className="hint block">{t("report.private")}</span>
-            <textarea value={details} onChange={(event) => setDetails(event.target.value)} rows={3} required minLength={5} maxLength={1000} className="field" /></label>
+            <VoiceInput as="textarea" value={details} onChange={(event) => setDetails(event.target.value)} rows={3} required minLength={5} maxLength={1000} className="field" /></label>
           <div className="flex flex-wrap gap-2"><button type="submit" className="btn-alert">{t("report.send")}</button><button type="button" onClick={() => setStep("")} className="btn-quiet">{t("cancel")}</button></div>
         </form>
       ) : step === "block" ? (

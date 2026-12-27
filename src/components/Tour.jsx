@@ -12,10 +12,10 @@ const STEPS = [
   ["devi", "pointRight", "/safety"], ["devi", "care", "/safety"], ["devi", "explain"], ["sara", "pointRight", "/resources"]
 ];
 
-function Tour({ onClose }) {
+function Tour({ onClose, aloud = false }) {
   const { t, language, setLanguage } = useLanguage();
   const [step, setStep] = useState(0);
-  const [narrate, setNarrate] = useState(false);
+  const [narrate, setNarrate] = useState(aloud);
   const [talking, setTalking] = useState(false);
   const [noVoice, setNoVoice] = useState(false);
   const headingRef = useRef(null);

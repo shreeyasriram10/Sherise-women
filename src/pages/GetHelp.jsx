@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Guide from "../components/Guide";
+import Banner from "../components/Banner";
+import Icon, { CATEGORY_LOOK } from "../components/Icon";
 import Notice from "../components/Notice";
 import { useLanguage } from "../i18n";
 import { api } from "../lib/api";
 import { useAccount } from "../lib/account";
 import { CATEGORIES, CONTACT_WAYS } from "../lib/categories";
 import { clearHandoff, peekHandoff, setHandoff } from "../lib/session";
+import VoiceInput from "../components/VoiceInput";
 
 function GetHelp() {
   const { t, language, errorText } = useLanguage();
@@ -73,7 +76,7 @@ function GetHelp() {
         <Guide name="devi" view="half" action="care" className="-mt-2 mb-2 h-44 w-36" />
         <h1 ref={headingRef} tabIndex={-1} className="focus:outline-none">{t("help.doneTitle")}</h1>
         <p className="label mt-6">{t("help.code")}</p>
-        <p data-testid="code" className="mt-2 select-all rounded-xl bg-plum-100 px-3 py-5 text-center text-[1.6rem] font-semibold tracking-wider text-plum-900 sm:text-4xl">{code}</p>
+        <p data-testid="code" data-noread className="mt-2 select-all rounded-xl bg-plum-100 px-3 py-5 text-center text-[1.6rem] font-semibold tracking-wider text-plum-900 sm:text-4xl">{code}</p>
         <p className="mt-4 text-lg leading-relaxed">{t("help.codeText")}</p>
         <div className="mt-6 flex flex-wrap gap-3">
           <button type="button" onClick={open} className="btn-main">{t("help.open")}</button>
@@ -84,18 +87,18 @@ function GetHelp() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <h1>{t("help.title")}</h1>
-      <p className="mt-3 text-lg leading-relaxed">{t("help.lead")}</p>
-      {user ? null : <p className="mt-3">{t("help.noAccount")} <Link to="/account" className="link">{t("help.signin")}</Link></p>}
+    <div className="mx-auto max-w-3xl">
+      <Banner icon="hand" colour="bg-[#b4235a]" title={t("help.title")} text={t("help.lead")} />
+      {user ? null : <p className="mt-5">{t("help.noAccount")} <Link to="/account" className="link">{t("help.signin")}</Link></p>}
 
-      <form onSubmit={submit} className="panel mt-7 space-y-7" autoComplete="off" noValidate>
+      <form onSubmit={submit} className="panel mt-7 space-y-7 !px-4 sm:!px-7" autoComplete="off" noValidate>
         <fieldset>
           <legend className="label">{t("help.type")}</legend>
-          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+          <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
             {CATEGORIES.map((item) => (
-              <label key={item} className={`flex min-h-[48px] cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 transition ${form.category === item ? "border-plum-700 bg-plum-100 font-semibold" : "border-plum-300 hover:bg-plum-50"}`}>
-                <input type="radio" name="category" value={item} checked={form.category === item} onChange={set("category")} className="h-5 w-5 shrink-0 accent-plum-700" />
+              <label key={item} className={`relative flex cursor-pointer flex-col items-center justify-start gap-2 rounded-2xl border-[3px] px-1.5 py-3 text-center text-[.9rem] font-semibold leading-snug transition [overflow-wrap:anywhere] sm:text-base ${form.category === item ? "border-plum-800 bg-marigold-100" : "border-plum-200 bg-white hover:border-plum-600"}`}>
+                <input type="radio" name="category" value={item} checked={form.category === item} onChange={set("category")} className="absolute left-2 top-2 h-5 w-5 accent-plum-700" />
+                <span className={`flex h-14 w-14 items-center justify-center rounded-2xl text-white ${CATEGORY_LOOK[item][1]}`}><Icon name={CATEGORY_LOOK[item][0]} className="h-9 w-9" /></span>
                 {t(item)}
               </label>
             ))}
@@ -105,13 +108,13 @@ function GetHelp() {
         <div>
           <label className="label" htmlFor="description">{t("help.what")}</label>
           <p id="what-hint" className="hint">{t("help.whatHint")}</p>
-          <textarea id="description" aria-describedby="what-hint" value={form.description} onChange={set("description")} rows={6} maxLength={2000} className="field" />
+          <VoiceInput as="textarea" id="description" aria-describedby="what-hint" value={form.description} onChange={set("description")} rows={6} maxLength={2000} className="field" />
         </div>
 
         <div>
           <label className="label" htmlFor="location">{t("help.where")}</label>
           <p id="where-hint" className="hint">{t("help.whereHint")}</p>
-          <input id="location" aria-describedby="where-hint" value={form.location} onChange={set("location")} maxLength={80} className="field" />
+          <VoiceInput id="location" aria-describedby="where-hint" value={form.location} onChange={set("location")} maxLength={80} className="field" />
         </div>
 
         {member ? (

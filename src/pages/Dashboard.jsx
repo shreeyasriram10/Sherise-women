@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import Appointments, { longTime } from "../components/Appointments";
 import Chat, { formatTime } from "../components/Chat";
+import Banner from "../components/Banner";
 import Guide from "../components/Guide";
 import Notice from "../components/Notice";
 import ReportBlock from "../components/ReportBlock";
@@ -12,6 +13,7 @@ import Updates from "../components/Updates";
 import { useLanguage } from "../i18n";
 import { useAccount, usePolling } from "../lib/account";
 import { api } from "../lib/api";
+import VoiceInput from "../components/VoiceInput";
 
 const upcoming = (requests) => requests.flatMap((item) => item.appointments.filter((entry) => entry.status !== "Cancelled" && Date.parse(entry.at) > Date.now()).map((entry) => ({ ...entry, caseId: item.id }))).sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
 
@@ -48,7 +50,7 @@ function Feedback({ item, reload }) {
           ))}
         </div>
       </fieldset>
-      <label className="label">{t("feedback.comment")}<span className="hint block">{t("feedback.private")}</span><textarea value={comment} onChange={(event) => setComment(event.target.value)} rows={3} maxLength={500} className="field" /></label>
+      <label className="label">{t("feedback.comment")}<span className="hint block">{t("feedback.private")}</span><VoiceInput as="textarea" value={comment} onChange={(event) => setComment(event.target.value)} rows={3} maxLength={500} className="field" /></label>
       <Notice>{error}</Notice>
       <button type="submit" disabled={!rating} className="btn-main">{t("feedback.send")}</button>
     </form>
@@ -56,6 +58,7 @@ function Feedback({ item, reload }) {
 }
 
 function RequestDetail({ item, reload, back, justSent }) {
+  const { user } = useAccount();
   const { t, errorText } = useLanguage();
   const { loadNotifications } = useAccount();
   const [error, setError] = useState("");
@@ -79,7 +82,7 @@ function RequestDetail({ item, reload, back, justSent }) {
       <div className="grid items-start gap-6 lg:grid-cols-[1.5fr_1fr]">
         <section className="panel">
           <h2 className="mb-1">{t("track.chat")}</h2>
-          {item.volunteer ? <p className="mb-4"><span className="font-semibold">{item.volunteer.name}</span>, {t(item.volunteer.role)}. {item.volunteer.qualificationChecked ? t("dash.qualified") : t("dash.identityOnly")}</p> : null}
+          {item.volunteer ? <p className="mb-4"><span className="font-semibold">{item.volunteer.name}</span>, {t(item.volunteer.role)}. {user?.demo ? t("login.demoNote") : item.volunteer.qualificationChecked ? t("dash.qualified") : t("dash.identityOnly")}</p> : null}
           <Chat me="requester" messages={item.messages} closed={closed} seenAt={item.readByOther}
             onSend={async (text) => { await api.caseAction(item.id, "messages", { text }); await reload(); }}
             labels={{ me: t("track.you"), other: item.volunteer?.name ?? t("track.volunteer"), empty: t("track.empty"), write: t("track.write"), send: t("track.send") }} />
@@ -139,8 +142,8 @@ function Profile() {
       <form className="panel space-y-5" onSubmit={async (event) => { event.preventDefault(); try { setUser((await api.updateMe(form)).user); setMessage({ tone: "good", text: t("saved") }); } catch (problem) { setMessage({ tone: "error", text: errorText(problem) }); } }}>
         <h2>{t("dash.profile")}</h2>
         <p>{t("account.username")}: <strong>{user.username}</strong></p>
-        <label className="label">{t("account.name")}<span className="hint block">{t("account.nameHint")}</span><input value={form.displayName} onChange={(event) => setForm({ ...form, displayName: event.target.value })} required minLength={2} maxLength={60} className="field" /></label>
-        <label className="label">{t("help.where")}<input value={form.location} onChange={(event) => setForm({ ...form, location: event.target.value })} maxLength={80} className="field" /></label>
+        <label className="label">{t("account.name")}<span className="hint block">{t("account.nameHint")}</span><VoiceInput value={form.displayName} onChange={(event) => setForm({ ...form, displayName: event.target.value })} required minLength={2} maxLength={60} className="field" /></label>
+        <label className="label">{t("help.where")}<VoiceInput value={form.location} onChange={(event) => setForm({ ...form, location: event.target.value })} maxLength={80} className="field" /></label>
         <label className="flex cursor-pointer items-start gap-3"><input type="checkbox" checked={form.alwaysAnonymous} onChange={(event) => setForm({ ...form, alwaysAnonymous: event.target.checked })} className="mt-0.5 h-6 w-6 shrink-0 accent-plum-700" /><span><span className="label">{t("dash.alwaysAnonymous")}</span><span className="hint">{t("help.anonymousHint")}</span></span></label>
         {message ? <Notice tone={message.tone}>{message.text}</Notice> : null}
         <button type="submit" className="btn-main">{t("save")}</button>
@@ -183,7 +186,7 @@ function Dashboard() {
 
   return (
     <div className="space-y-7">
-      <div className="flex flex-wrap items-center justify-between gap-3"><h1>{t("dash.hello")} {user.displayName}</h1><button type="button" onClick={signOut} className="btn-quiet">{t("account.signout")}</button></div>
+      <Banner icon="person" colour="bg-gradient-to-r from-[#b4235a] to-[#6f2f5e]" title={`${t("dash.hello")} ${user.displayName}`} text={t("dash.firstText")}><button type="button" onClick={signOut} className="btn mt-4 bg-white text-plum-900 hover:bg-plum-100">{t("account.signout")}</button></Banner>
       <Tabs current={tab} onChange={(next) => go(next)} label={t("nav.dashboard")} tabs={[["home", t("nav.home")], ["requests", t("dash.requests"), newMessages], ["times", t("appt.title")], ["updates", t("nav.updates"), unread], ["safety", t("nav.safety")], ["profile", t("dash.profile")]]} />
       <Notice>{error}</Notice>
       {requests === null && !error ? <div className="skeleton h-60" role="status" aria-label={t("loading")} /> : null}

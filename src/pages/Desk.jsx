@@ -6,6 +6,7 @@ import { useLanguage } from "../i18n";
 import { api } from "../lib/api";
 import { AUTHORITIES } from "../lib/categories";
 import { getDeskKey, setDeskKey, setDeskName } from "../lib/session";
+import VoiceInput from "../components/VoiceInput";
 
 const REPORT_COLUMNS = [["Case", "govCaseId"], ["Type", "category"], ["Urgent", "urgent"], ["Area", "location"], ["Reason", "reason"], ["Status", "status"], ["Authority", "authority"], ["Escalated", "escalatedAt"], ["Due", "deadlineAt"]];
 
@@ -66,7 +67,7 @@ function DeskCase({ item, act }) {
         {["Assigned", "Under Investigation"].includes(item.status) ? (
           <form className="flex w-full flex-wrap items-end gap-3" onSubmit={(event) => { event.preventDefault(); step({ action: "resolve", resolutionNotes }); }}>
             <label className="label min-w-[14rem] flex-1">What was done?
-              <input value={resolutionNotes} onChange={(event) => setResolutionNotes(event.target.value)} required minLength={5} maxLength={1000} className="field" />
+              <VoiceInput value={resolutionNotes} onChange={(event) => setResolutionNotes(event.target.value)} required minLength={5} maxLength={1000} className="field" />
             </label>
             <button type="submit" className="btn-quiet">Mark as resolved</button>
           </form>
@@ -122,7 +123,7 @@ function VolunteerReview({ person, act, fail }) {
       <p className="hint mt-2 [overflow-wrap:anywhere]">{[person.qualifications, person.organization, person.location, person.languages, person.availability, person.phone, person.email].filter(Boolean).join(" · ")}</p>
       <p className="hint">Can help with: {person.categories.join(", ")}</p>
       <div className="mt-4 grid gap-3 md:grid-cols-2">{check("identity", "Identity", person.identityCheck)}{person.licensed ? check("qualification", "Qualification", person.qualificationCheck) : null}</div>
-      <label className="label mt-4">Note to the volunteer<input value={note} onChange={(event) => setNote(event.target.value)} maxLength={300} className="field" /></label>
+      <label className="label mt-4">Note to the volunteer<VoiceInput value={note} onChange={(event) => setNote(event.target.value)} maxLength={300} className="field" /></label>
       <div className="mt-4 flex flex-wrap gap-3">
         {person.status !== "Approved" ? <button type="button" disabled={person.identityCheck !== "Passed"} onClick={() => review({ status: "Approved" })} className="btn-main">Approve</button> : null}
         {person.status === "Pending" ? <button type="button" onClick={() => review({ status: "Under review" })} className="btn-quiet">Start review</button> : null}
@@ -142,7 +143,7 @@ function Incident({ entry, act }) {
       <div className="flex flex-wrap items-center gap-2"><h3 className="mr-1">{entry.id}</h3><Tag tone={entry.status === "Closed" ? "good" : "urgent"}>{entry.status}</Tag><Tag>{entry.caseId}</Tag></div>
       <p className="mt-2 whitespace-pre-wrap [overflow-wrap:anywhere]">{entry.details}</p>
       <p className="hint mt-2">From a {entry.reporterRole} ({entry.reporter?.name ?? "account deleted"}), about {entry.reported ? `${entry.reported.name}, a ${entry.reported.role}` : "someone without an account"}, {formatTime(entry.at)}</p>
-      <label className="label mt-4">Desk notes<textarea value={notes} onChange={(event) => setNotes(event.target.value)} rows={2} maxLength={1000} className="field" /></label>
+      <label className="label mt-4">Desk notes<VoiceInput as="textarea" value={notes} onChange={(event) => setNotes(event.target.value)} rows={2} maxLength={1000} className="field" /></label>
       <div className="mt-3 flex flex-wrap gap-3">
         <button type="button" onClick={() => save("Looking into it")} className="btn-quiet">Looking into it</button>
         <button type="button" onClick={() => save("Closed")} className="btn-quiet">Close report</button>
@@ -157,7 +158,7 @@ function Announce({ act }) {
   const [audience, setAudience] = useState("everyone");
   return (
     <form className="panel grid gap-4 sm:grid-cols-[2fr_1fr_auto] sm:items-end" onSubmit={async (event) => { event.preventDefault(); if (window.confirm("Send this to everyone you chose?") && (await act(() => api.deskPost("announcements", { text, audience })))) setText(""); }}>
-      <label className="label">Safety announcement<input value={text} onChange={(event) => setText(event.target.value)} required minLength={5} maxLength={300} className="field" /></label>
+      <label className="label">Safety announcement<VoiceInput value={text} onChange={(event) => setText(event.target.value)} required minLength={5} maxLength={300} className="field" /></label>
       <label className="label">Who sees it<select value={audience} onChange={(event) => setAudience(event.target.value)} className="field"><option value="everyone">Everyone</option><option value="member">Members</option><option value="volunteer">Volunteers</option></select></label>
       <button type="submit" className="btn-main">Send</button>
     </form>
@@ -184,7 +185,7 @@ function Desk() {
       <form lang="en" className="panel mx-auto max-w-xl space-y-5" onSubmit={async (event) => { event.preventDefault(); setError(""); try { await load(keyInput, name); setDeskKey(keyInput); setDeskName(name); } catch (problem) { fail(problem); } }}>
         <h1>Support desk</h1>
         <p>For staff who review volunteers, reports and escalated cases.</p>
-        <label className="label">Your name<span className="hint block">Written next to every decision you make.</span><input value={name} onChange={(event) => setName(event.target.value)} required minLength={2} maxLength={60} className="field" /></label>
+        <label className="label">Your name<span className="hint block">Written next to every decision you make.</span><VoiceInput value={name} onChange={(event) => setName(event.target.value)} required minLength={2} maxLength={60} className="field" /></label>
         <label className="label">Desk key<input type="password" value={keyInput} onChange={(event) => setKeyInput(event.target.value)} autoComplete="off" className="field" /></label>
         <Notice>{error}</Notice>
         <button type="submit" disabled={!keyInput} className="btn-main">Open the desk</button>

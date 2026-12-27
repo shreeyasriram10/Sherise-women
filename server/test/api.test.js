@@ -468,3 +468,27 @@ test("there is exactly one demo member and one demo volunteer, kept apart from r
     assert.equal((await demoMember("POST", "/auth/delete", { password: "demo-password-1" })).status, 403);
   } finally { await api.stop(); }
 });
+
+test("one tap opens each demo account, only when demos are switched on, and nothing personal is kept in it", async () => {
+  const off = await start();
+  try { assert.equal((await off.browser()("POST", "/auth/demo", { role: "member" })).status, 404); } finally { await off.stop(); }
+  const api = await start({ demoPassword: "demo-password-1" });
+  try {
+    const [member, volunteer] = [api.browser(), api.browser()];
+    for (const [call, role] of [[member, "member"], [volunteer, "volunteer"]]) {
+      const opened = await call("POST", "/auth/demo", { role });
+      assert.equal(opened.status, 200);
+      assert.equal(opened.body.user.role, role);
+      assert.ok(!JSON.stringify(opened.body).match(/password|hash/i));
+      assert.equal((await call("GET", "/auth/me")).body.user.role, role);
+    }
+    assert.equal((await member("POST", "/auth/demo", { role: "desk" })).status, 400);
+    assert.equal((await member("PATCH", "/auth/me", { displayName: "Real Name" })).status, 403);
+    assert.equal((await member("PATCH", "/auth/me", { language: "ta" })).status, 200);
+    assert.equal((await member("PUT", "/safety/contact", { name: "Sister", phone: "9123456780", contactAgreed: true })).status, 403);
+    await member("POST", "/me/requests", { ...sample, description: "Yesterday's demo" });
+    await api.store.update((data) => { data.cases.find((item) => item.demo).createdAt = new Date(Date.now() - 25 * 3600e3).toISOString(); });
+    await volunteer("GET", "/notifications");
+    assert.equal((await member("GET", "/me/requests")).body.length, 0);
+  } finally { await api.stop(); }
+});

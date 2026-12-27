@@ -1,54 +1,96 @@
 // General information. "Go now" signs follow WHO's "Danger signs in pregnancy" (NCBI NBK304178) and CDC's Hear Her list.
+// Every text is [English, Tamil, Telugu]. The translations need checking by a health worker who speaks the language.
+export const inLanguage = (texts, language) => texts[language === "ta" ? 1 : language === "te" ? 2 : 0];
+
+export const GUIDE_NOTE = ["General information, not a diagnosis. A doctor or health worker can advise you about your own health.", "இது பொதுவான தகவல். நோய் கண்டறிதல் அல்ல. உங்கள் உடல்நலம் பற்றி மருத்துவர் அல்லது சுகாதாரப் பணியாளரிடம் கேளுங்கள்.", "ఇది సాధారణ సమాచారం. రోగ నిర్ధారణ కాదు. మీ ఆరోగ్యం గురించి డాక్టర్‌ను లేదా ఆరోగ్య కార్యకర్తను అడగండి."];
+
 export const GUIDES = [
   {
-    id: "period",
-    title: "Periods",
-    alertTitle: "See a doctor if",
+    id: "period", icon: "heart", colour: "bg-[#b4235a]",
+    title: ["Periods", "மாதவிடாய்", "నెలసరి"],
+    alertTitle: ["See a doctor if", "இப்படி இருந்தால் மருத்துவரைப் பாருங்கள்", "ఇలా ఉంటే డాక్టర్‌ను కలవండి"],
     alert: [
-      "You soak through a pad every hour for several hours",
-      "Pain stops you from doing normal things, even after medicine or rest",
-      "Bleeding lasts more than 7 days, or happens between periods",
-      "Your periods stop and you do not know why"
+      ["You soak through a pad every hour for several hours", "பல மணி நேரம், ஒவ்வொரு மணிக்கும் ஒரு பேட் முழுவதும் நனைகிறது", "చాలా గంటల పాటు, ప్రతి గంటకు ఒక ప్యాడ్ పూర్తిగా తడిసిపోతోంది"],
+      ["Pain stops you from doing normal things, even after medicine or rest", "மருந்து அல்லது ஓய்வுக்குப் பிறகும், வலியால் வழக்கமான வேலை செய்ய முடியவில்லை", "మందు లేదా విశ్రాంతి తర్వాత కూడా, నొప్పి వల్ల రోజువారీ పనులు చేయలేకపోతున్నారు"],
+      ["Bleeding lasts more than 7 days, or happens between periods", "இரத்தப்போக்கு 7 நாட்களுக்கு மேல் நீடிக்கிறது, அல்லது மாதவிடாய்க்கு இடையில் வருகிறது", "రక్తస్రావం 7 రోజుల కంటే ఎక్కువ ఉంటుంది, లేదా నెలసరి మధ్యలో వస్తుంది"],
+      ["Your periods stop and you do not know why", "மாதவிடாய் நின்றுவிட்டது, காரணம் தெரியவில்லை", "నెలసరి ఆగిపోయింది, కారణం తెలియదు"]
     ],
     sections: [
-      ["What can help", ["A warm cloth or hot water bag on your stomach", "Gentle movement, such as walking or stretching", "Rest when you need it", "Noting the dates, so you know what is usual for you"]],
-      ["Staying clean", ["Change your pad or cloth every 4 to 6 hours", "Wash cloth with soap and dry it fully in the sun", "Wash your hands before and after"]],
-      ["Food", ["Iron-rich food such as greens, dal, dates and ragi", "Plenty of water", "Bathing, cooking and all your usual food are safe during a period"]]
+      [["What can help", "எது உதவும்", "ఏది ఉపశమనం ఇస్తుంది"], [
+        ["A warm cloth or hot water bag on your stomach", "வயிற்றில் வெதுவெதுப்பான துணி அல்லது சுடுநீர்ப் பை", "పొట్టపై వెచ్చని గుడ్డ లేదా వేడి నీళ్ల సంచి"],
+        ["Gentle movement, such as walking or stretching", "நடப்பது, உடலை நீட்டுவது போன்ற மெதுவான அசைவு", "నడక, శరీరాన్ని సాగదీయడం వంటి తేలికపాటి కదలిక"],
+        ["Rest when you need it", "தேவைப்படும்போது ஓய்வு", "అవసరమైనప్పుడు విశ్రాంతి"],
+        ["Noting the dates, so you know what is usual for you", "தேதிகளைக் குறித்து வைத்தால், உங்களுக்கு வழக்கமானது எது என்று தெரியும்", "తేదీలు గుర్తు పెట్టుకుంటే, మీకు మామూలుగా ఎలా ఉంటుందో తెలుస్తుంది"]
+      ]],
+      [["Staying clean", "சுத்தம்", "శుభ్రత"], [
+        ["Change your pad or cloth every 4 to 6 hours", "4 முதல் 6 மணி நேரத்திற்கு ஒருமுறை பேட் அல்லது துணியை மாற்றுங்கள்", "4 నుండి 6 గంటలకు ఒకసారి ప్యాడ్ లేదా గుడ్డ మార్చండి"],
+        ["Wash cloth with soap and dry it fully in the sun", "துணியைச் சோப்பால் துவைத்து, வெயிலில் நன்றாக உலர்த்துங்கள்", "గుడ్డను సబ్బుతో ఉతికి, ఎండలో పూర్తిగా ఆరబెట్టండి"],
+        ["Wash your hands before and after", "முன்பும் பின்பும் கைகளைக் கழுவுங்கள்", "ముందు, తర్వాత చేతులు కడుక్కోండి"]
+      ]],
+      [["Food", "உணவு", "ఆహారం"], [
+        ["Iron-rich food such as greens, dal, dates and ragi", "கீரை, பருப்பு, பேரீச்சம்பழம், கேழ்வரகு போன்ற இரும்புச்சத்து உணவு", "ఆకుకూరలు, పప్పు, ఖర్జూరం, రాగులు వంటి ఐరన్ ఉన్న ఆహారం"],
+        ["Plenty of water", "நிறையத் தண்ணீர்", "ఎక్కువ నీళ్లు"],
+        ["Bathing, cooking and all your usual food are safe during a period", "மாதவிடாயின்போது குளிப்பது, சமைப்பது, வழக்கமான உணவு எல்லாம் பாதுகாப்பானவை", "నెలసరి సమయంలో స్నానం, వంట, మీ మామూలు ఆహారం అన్నీ సురక్షితం"]
+      ]]
     ]
   },
   {
-    id: "pregnancy",
-    title: "Pregnancy",
-    alertTitle: "Go to a hospital now if you have",
+    id: "pregnancy", icon: "people", colour: "bg-[#0b6b73]",
+    title: ["Pregnancy", "கர்ப்பம்", "గర్భం"],
+    alertTitle: ["Go to a hospital now if you have", "இவை இருந்தால் உடனே மருத்துவமனைக்குச் செல்லுங்கள்", "ఇవి ఉంటే వెంటనే ఆసుపత్రికి వెళ్ళండి"],
     alert: [
-      "Bleeding from the vagina, or fluid leaking",
-      "Fits (convulsions)",
-      "A severe headache with blurred vision",
-      "High fever and feeling too weak to get out of bed",
-      "Severe pain in your stomach",
-      "Fast or difficult breathing",
-      "Your baby moving less than usual"
+      ["Bleeding from the vagina, or fluid leaking", "பிறப்புறுப்பில் இரத்தப்போக்கு அல்லது நீர் வடிதல்", "యోని నుండి రక్తస్రావం లేదా నీరు కారడం"],
+      ["Fits (convulsions)", "வலிப்பு", "మూర్ఛ (ఫిట్స్)"],
+      ["A severe headache with blurred vision", "கடுமையான தலைவலியும் மங்கலான பார்வையும்", "తీవ్రమైన తలనొప్పి, చూపు మసకబారడం"],
+      ["High fever and feeling too weak to get out of bed", "அதிகக் காய்ச்சல், படுக்கையில் இருந்து எழ முடியாத பலவீனம்", "ఎక్కువ జ్వరం, మంచం నుండి లేవలేనంత నీరసం"],
+      ["Severe pain in your stomach", "கடுமையான வயிற்று வலி", "తీవ్రమైన కడుపు నొప్పి"],
+      ["Fast or difficult breathing", "வேகமான மூச்சு அல்லது மூச்சுத் திணறல்", "వేగంగా శ్వాస లేదా శ్వాస తీసుకోవడం కష్టం"],
+      ["Your baby moving less than usual", "குழந்தையின் அசைவு வழக்கத்தை விடக் குறைவு", "బిడ్డ కదలిక మామూలు కంటే తక్కువ"]
     ],
     sections: [
-      ["Care", ["Go to every check-up, even when you feel well", "Take iron and folic acid tablets as your health worker advises", "Ask before taking any other medicine", "Plan early how you will reach the hospital"]],
-      ["Food and drink", ["Dal, eggs, milk, greens and fruit", "Clean water, and milk that has been boiled", "Less tea and coffee"]],
-      ["Avoid", ["Alcohol, tobacco and smoke", "Raw or undercooked meat and eggs", "Lifting heavy things"]]
+      [["Care", "கவனிப்பு", "జాగ్రత్తలు"], [
+        ["Go to every check-up, even when you feel well", "நன்றாக இருந்தாலும் எல்லாப் பரிசோதனைக்கும் செல்லுங்கள்", "బాగున్నా ప్రతి పరీక్షకు వెళ్ళండి"],
+        ["Take iron and folic acid tablets as your health worker advises", "சுகாதாரப் பணியாளர் சொல்வதுபோல் இரும்பு, ஃபோலிக் அமில மாத்திரை சாப்பிடுங்கள்", "ఆరోగ్య కార్యకర్త చెప్పినట్లు ఐరన్, ఫోలిక్ యాసిడ్ మాత్రలు వేసుకోండి"],
+        ["Ask before taking any other medicine", "வேறு எந்த மருந்துக்கும் முன் கேளுங்கள்", "వేరే ఏ మందు అయినా వేసుకునే ముందు అడగండి"],
+        ["Plan early how you will reach the hospital", "மருத்துவமனைக்கு எப்படிச் செல்வது என்று முன்பே திட்டமிடுங்கள்", "ఆసుపత్రికి ఎలా వెళ్ళాలో ముందే ఆలోచించుకోండి"]
+      ]],
+      [["Food and drink", "உணவும் பானமும்", "ఆహారం, పానీయాలు"], [
+        ["Dal, eggs, milk, greens and fruit", "பருப்பு, முட்டை, பால், கீரை, பழங்கள்", "పప్పు, గుడ్లు, పాలు, ఆకుకూరలు, పండ్లు"],
+        ["Clean water, and milk that has been boiled", "சுத்தமான தண்ணீர், காய்ச்சிய பால்", "శుభ్రమైన నీరు, కాచిన పాలు"],
+        ["Less tea and coffee", "டீ, காபி குறைவாக", "టీ, కాఫీ తక్కువగా"]
+      ]],
+      [["Avoid", "தவிர்க்க வேண்டியவை", "వద్దు"], [
+        ["Alcohol, tobacco and smoke", "மது, புகையிலை, புகை", "మద్యం, పొగాకు, పొగ"],
+        ["Raw or undercooked meat and eggs", "பச்சையான அல்லது சரியாக வேகாத இறைச்சி, முட்டை", "పచ్చి లేదా సరిగ్గా ఉడకని మాంసం, గుడ్లు"],
+        ["Lifting heavy things", "கனமான பொருட்களைத் தூக்குவது", "బరువైన వస్తువులు ఎత్తడం"]
+      ]]
     ],
     call: "112"
   },
   {
-    id: "mind",
-    title: "Feelings and stress",
-    alertTitle: "Talk to someone now if",
+    id: "mind", icon: "cloud", colour: "bg-[#4a3fa3]",
+    title: ["Feelings and stress", "மனமும் கவலையும்", "మనసు, ఒత్తిడి"],
+    alertTitle: ["Talk to someone now if", "இப்படி இருந்தால் இப்போதே ஒருவரிடம் பேசுங்கள்", "ఇలా ఉంటే ఇప్పుడే ఎవరితోనైనా మాట్లాడండి"],
     alert: [
-      "You think about hurting yourself or ending your life",
-      "You feel sad or empty most of the day for two weeks or more",
-      "You cannot sleep, eat or care for yourself or your baby"
+      ["You think about hurting yourself or ending your life", "உங்களைத் துன்புறுத்த அல்லது உயிரை விட நினைக்கிறீர்கள்", "మిమ్మల్ని మీరు గాయపరచుకోవాలని లేదా ప్రాణం తీసుకోవాలని అనిపిస్తోంది"],
+      ["You feel sad or empty most of the day for two weeks or more", "இரண்டு வாரங்களுக்கு மேல், நாளின் பெரும்பகுதி சோகமாக அல்லது வெறுமையாக இருக்கிறது", "రెండు వారాలు లేదా ఎక్కువగా, రోజులో ఎక్కువ సేపు బాధగా లేదా శూన్యంగా ఉంది"],
+      ["You cannot sleep, eat or care for yourself or your baby", "தூங்க, சாப்பிட, உங்களை அல்லது குழந்தையைக் கவனிக்க முடியவில்லை", "నిద్రపోలేకపోతున్నారు, తినలేకపోతున్నారు, మిమ్మల్ని లేదా బిడ్డను చూసుకోలేకపోతున్నారు"]
     ],
     sections: [
-      ["In a hard moment", ["Breathe in for 4 counts and out for 6, for a few minutes", "Put both feet on the floor and name five things you can see", "Go where another person is, if it is safe"]],
-      ["Day by day", ["Tell one person you trust how you feel", "Rest when you can, and eat regularly", "Write things down only if nobody else will read them"]],
-      ["After a baby", ["Feeling tearful in the first two weeks is common", "If it lasts longer or feels very heavy, tell a health worker. It can be treated, and it is not your fault"]]
+      [["In a hard moment", "கடினமான நேரத்தில்", "కష్టమైన సమయంలో"], [
+        ["Breathe in for 4 counts and out for 6, for a few minutes", "4 எண்ணும் வரை மூச்சை இழுத்து, 6 எண்ணும் வரை விடுங்கள். சில நிமிடங்கள் செய்யுங்கள்", "4 లెక్కపెడుతూ శ్వాస తీసుకుని, 6 లెక్కపెడుతూ వదలండి. కొన్ని నిమిషాలు చేయండి"],
+        ["Put both feet on the floor and name five things you can see", "இரு கால்களையும் தரையில் வைத்து, நீங்கள் பார்க்கும் ஐந்து பொருட்களைச் சொல்லுங்கள்", "రెండు పాదాలు నేలపై పెట్టి, మీకు కనిపించే ఐదు వస్తువుల పేర్లు చెప్పండి"],
+        ["Go where another person is, if it is safe", "பாதுகாப்பாக இருந்தால், வேறு ஒருவர் இருக்கும் இடத்திற்குச் செல்லுங்கள்", "సురక్షితమైతే, మరొకరు ఉన్న చోటికి వెళ్ళండి"]
+      ]],
+      [["Day by day", "ஒவ்வொரு நாளும்", "ప్రతి రోజూ"], [
+        ["Tell one person you trust how you feel", "நம்பும் ஒருவரிடம் உங்கள் மனநிலையைச் சொல்லுங்கள்", "మీరు నమ్మే ఒకరికి మీ మనసు చెప్పండి"],
+        ["Rest when you can, and eat regularly", "முடிந்தபோது ஓய்வெடுங்கள். நேரத்திற்குச் சாப்பிடுங்கள்", "వీలైనప్పుడు విశ్రాంతి తీసుకోండి. సమయానికి తినండి"],
+        ["Write things down only if nobody else will read them", "வேறு யாரும் படிக்க மாட்டார்கள் என்றால் மட்டும் எழுதி வையுங்கள்", "వేరెవరూ చదవరు అంటేనే రాసుకోండి"]
+      ]],
+      [["After a baby", "குழந்தை பிறந்த பிறகு", "బిడ్డ పుట్టిన తర్వాత"], [
+        ["Feeling tearful in the first two weeks is common", "முதல் இரண்டு வாரங்களில் அழுகை வருவது சாதாரணம்", "మొదటి రెండు వారాల్లో ఏడుపు రావడం మామూలే"],
+        ["If it lasts longer or feels very heavy, tell a health worker. It can be treated, and it is not your fault", "அது நீடித்தால் அல்லது மிகக் கடினமாக இருந்தால், சுகாதாரப் பணியாளரிடம் சொல்லுங்கள். இதற்குச் சிகிச்சை உண்டு. இது உங்கள் தவறல்ல", "అది ఎక్కువ కాలం ఉంటే లేదా చాలా కష్టంగా ఉంటే, ఆరోగ్య కార్యకర్తకు చెప్పండి. దీనికి చికిత్స ఉంది. ఇది మీ తప్పు కాదు"]
+      ]]
     ],
     call: "14416"
   }

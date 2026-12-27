@@ -9,7 +9,8 @@ function Footer({ onTour }) {
 
   return (
     <footer className="mt-10 bg-plum-900 text-plum-100">
-      <div className="mx-auto grid max-w-6xl gap-x-8 gap-y-6 px-4 py-10 sm:grid-cols-3 sm:px-6">
+      <div className="ribbon" aria-hidden="true" />
+      <div className="mx-auto grid max-w-6xl gap-x-8 gap-y-6 px-4 pb-28 pt-10 sm:grid-cols-3 sm:px-6">
         <div>
           <p className="text-2xl font-semibold text-white">SheRise</p>
           <p className="mt-2 max-w-[34ch]">{t("foot.about")}</p>

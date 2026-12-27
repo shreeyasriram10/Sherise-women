@@ -3,7 +3,9 @@ import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Footer from "./components/Footer";
 import Header from "./components/Header";
 import TourInvite from "./components/TourInvite";
+import VoiceDock from "./components/VoiceDock";
 import { useLanguage } from "./i18n";
+import { useVoice } from "./lib/voice";
 import GetHelp from "./pages/GetHelp";
 import Health from "./pages/Health";
 import Home from "./pages/Home";
@@ -27,7 +29,10 @@ const LIVE = import.meta.env.VITE_LIVE === "true";
 function App() {
   const { pathname, hash } = useLocation();
   const { t } = useLanguage();
+  const voice = useVoice();
+  // false, or how the tour starts: "read" when she already has pages read to her.
   const [touring, setTouring] = useState(false);
+  const startTour = () => { setTouring(voice.on ? "read" : "quiet"); voice.stop(); };
 
   // A link to one part of a page (/health#period) scrolls itself.
   useEffect(() => { if (!hash) window.scrollTo(0, 0); }, [pathname]);
@@ -40,7 +45,7 @@ function App() {
       <main id="content" key={pathname} className="mx-auto w-full max-w-6xl flex-1 animate-page px-4 py-8 sm:px-6 sm:py-12">
         <Suspense fallback={<div className="skeleton mx-auto h-72 max-w-3xl" role="status" aria-label={t("loading")} />}>
           <Routes>
-            <Route path="/" element={<Home onTour={() => setTouring(true)} />} />
+            <Route path="/" element={<Home onTour={startTour} />} />
             <Route path="/get-help" element={<GetHelp />} />
             <Route path="/my-request" element={<Track />} />
             <Route path="/health" element={<Health />} />
@@ -58,8 +63,9 @@ function App() {
           </Routes>
         </Suspense>
       </main>
-      <Footer onTour={() => setTouring(true)} />
-      {touring ? <Suspense fallback={null}><Tour onClose={() => setTouring(false)} /></Suspense> : pathname === "/" ? <TourInvite onStart={() => setTouring(true)} /> : null}
+      <Footer onTour={startTour} />
+      {touring ? <Suspense fallback={null}><Tour aloud={touring === "read"} onClose={() => setTouring(false)} /></Suspense> : pathname === "/" ? <TourInvite onStart={startTour} /> : null}
+      <VoiceDock hidden={Boolean(touring)} />
     </div>
   );
 }

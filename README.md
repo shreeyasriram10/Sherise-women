@@ -15,6 +15,8 @@ There are two kinds of account, Member and Volunteer. The support desk is a sepa
 | Volunteer | Apply with a role and documents and, once approved, accept requests that match, reply, suggest times, set reminders, keep private notes and escalate with consent |
 | Support desk | Check identity and qualifications, approve, reject or suspend, handle reports and missed check-ins, assign escalated cases, read feedback, see the activity log |
 
+**Voice everywhere.** Every page has **Listen**, which reads the page, each new page, each field and each message aloud, and **Speak**, which opens a page or starts a request from what she says. Text boxes have their own microphone. Voice is off until she presses it and is never remembered, because a phone that starts talking by itself could put her in danger. Private codes and passwords are never read out. Reading needs a Tamil or Telugu voice on the phone, and speaking needs internet; Chrome sends the sound to Google to turn it into text.
+
 There is also a 12-step guided tour with four original 3D guides, a resource library, a safety centre, voice help, health guides, a legal rights page and free helplines. Pages already visited keep working offline.
 
 ## Run it
@@ -46,7 +48,7 @@ The simplest way is one Node host for everything: build with `npm install && npm
 | `TRUST_PROXY=1` | When the host puts one proxy in front, so rate limits apply per visitor |
 
 | `DATABASE_URL` | Optional Postgres. When set it is used instead of the file, and the table is made on first use |
-| `DEMO_PASSWORD` | Optional, 8 characters or more. Turns on two demo accounts, `demo-member` and `demo-volunteer`, which see only demo requests. Without it they do not exist |
+| `DEMO_PASSWORD` | Optional, 8 characters or more. Turns on two demo accounts, `demo-member` and `demo-volunteer`, opened with one tap from the sign-in page. They see only demo requests, keep no personal details and are cleared daily. Everyone who tries them shares them. Without this setting they do not exist |
 
 ### Vercel
 
@@ -76,4 +78,4 @@ This is a working prototype, not yet a service to rely on in an emergency.
 - All desk staff share one key. The activity log records the name they type, which is not proof of who they are.
 - Updates appear only inside the site. There is no SMS, email or push. Reminders and missed check-ins are noticed the next time someone uses the site, so a check-in timer is **not** an alarm.
 - Assigning a case to "Police" or "Legal Aid" records it here. It does **not** contact them.
-- Tamil and Telugu text needs review by fluent speakers, and the health and legal pages by professionals. Health, rights, volunteer and desk pages are in English only.
+- Tamil and Telugu text needs review by fluent speakers, and the health and legal pages by professionals. The support desk is in English only.

@@ -3,17 +3,19 @@ import { LANGUAGES, useLanguage } from "../i18n";
 import { useAccount } from "../lib/account";
 import { api } from "../lib/api";
 import { clearHandoff, setDeskKey } from "../lib/session";
+import { stopSpeaking } from "../lib/speech";
+import Icon from "./Icon";
 
 const PAGES = [
-  ["/get-help", "nav.help"], ["/safety", "nav.safety"], ["/resources", "nav.resources"],
-  ["/health", "nav.health"], ["/rights", "nav.rights"], ["/volunteer", "nav.volunteer"]
+  ["/get-help", "nav.help", "hand", "text-[#b4235a]"], ["/safety", "nav.safety", "shield", "text-[#2b6e3f]"], ["/resources", "nav.resources", "building", "text-[#a84a0c]"],
+  ["/health", "nav.health", "heart", "text-[#b3261e]"], ["/rights", "nav.rights", "scale", "text-[#1f5fa8]"], ["/volunteer", "nav.volunteer", "people", "text-[#0b6b73]"]
 ];
 export const homeFor = (user) => (user?.role === "volunteer" ? "/volunteer-dashboard" : "/dashboard");
 
 function leaveQuickly() {
   clearHandoff();
   setDeskKey("");
-  window.speechSynthesis?.cancel();
+  stopSpeaking();
   // "replace" swaps this page out, so the Back button does not return straight to it.
   window.location.replace("https://www.google.com/search?q=weather+today");
 }
@@ -37,6 +39,7 @@ function Header() {
 
   return (
     <>
+      <div className="ribbon" aria-hidden="true" />
       <header className="glass sticky top-0 z-30 !rounded-none !border-x-0 !border-t-0 !shadow-none">
         <div className="mx-auto flex max-w-6xl items-center gap-1.5 px-3 py-2 sm:gap-3 sm:px-6">
           <Link to="/" className="mr-auto text-xl font-semibold tracking-tight text-plum-800 sm:text-2xl">SheRise</Link>
@@ -53,9 +56,9 @@ function Header() {
       </header>
       <nav className="border-b border-plum-200/70 bg-white/50" aria-label="SheRise">
         <div className="mx-auto flex max-w-6xl items-center gap-1 overflow-x-auto px-1 sm:px-4">
-          {[[user ? homeFor(user) : "/account", user ? "nav.dashboard" : "nav.signin"], ...PAGES].map(([to, key]) => (
-            <NavLink key={to} to={to} className={({ isActive }) => `relative whitespace-nowrap px-2.5 py-3 font-semibold transition-colors after:absolute after:inset-x-2.5 after:bottom-0 after:h-[3px] after:origin-left after:rounded-full after:bg-plum-700 after:transition-transform after:duration-300 ${isActive ? "text-plum-900 after:scale-x-100" : "text-ink-soft after:scale-x-0 hover:text-plum-800 hover:after:scale-x-100"}`}>
-              {t(key)}
+          {[[user ? homeFor(user) : "/account", user ? "nav.dashboard" : "nav.signin", "person", "text-[#4a3fa3]"], ...PAGES].map(([to, key, icon, colour]) => (
+            <NavLink key={to} to={to} className={({ isActive }) => `relative flex items-center gap-1.5 whitespace-nowrap px-2.5 py-3 font-semibold transition-colors after:absolute after:inset-x-2.5 after:bottom-0 after:h-[3px] after:origin-left after:rounded-full after:bg-plum-700 after:transition-transform after:duration-300 ${isActive ? "text-plum-900 after:scale-x-100" : "text-ink-soft after:scale-x-0 hover:text-plum-800 hover:after:scale-x-100"}`}>
+              <Icon name={icon} className={`h-6 w-6 ${colour}`} />{t(key)}
             </NavLink>
           ))}
         </div>

@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import Banner from "../components/Banner";
 import Guide from "../components/Guide";
 import Helplines from "../components/Helplines";
 import { SafetyTools } from "../components/SafetyTools";
@@ -11,12 +12,10 @@ function Safety() {
   return (
     <div className="space-y-12">
       <section className="grid items-start gap-6 lg:grid-cols-[1.3fr_1fr]">
-        <div className="rounded-3xl border-2 border-alert-200 bg-alert-50 p-6 sm:p-8">
-          <h1>{t("safety.title")}</h1>
-          <p className="mt-3 text-lg leading-relaxed">{t("safety.lead")}</p>
-          <a href="tel:112" className="btn-alert mt-5 !px-8 text-lg">{t("emergency")}</a>
+        <Banner icon="phone" colour="bg-[#b3261e]" title={t("safety.title")} text={t("safety.lead")}>
+          <a href="tel:112" className="btn mt-5 !min-h-[60px] bg-white !px-8 text-xl text-alert-700 hover:bg-alert-50">{t("emergency")}</a>
           <p className="mt-5 leading-relaxed">{t("safety.notUs")}</p>
-        </div>
+        </Banner>
         <div className="panel"><Helplines /></div>
       </section>
       {user?.role === "member" ? <SafetyTools /> : (
@@ -25,9 +24,9 @@ function Safety() {
           <Guide name="devi" view="half" action="explain" className="mx-auto h-56 w-48" />
         </section>
       )}
-      <div className="grid gap-x-10 gap-y-10 md:grid-cols-2">
-        {["online", "meet", "report", "policy"].map((group) => (
-          <section key={group}>
+      <div className="grid gap-5 md:grid-cols-2">
+        {[["online", "border-[#1f5fa8] bg-[#eaf2fc]"], ["meet", "border-[#2b7d4b] bg-[#e8f6ec]"], ["report", "border-[#d9772b] bg-[#fff1df]"], ["policy", "border-[#4a3fa3] bg-[#efedfb]"]].map(([group, look]) => (
+          <section key={group} className={`rounded-3xl border-l-8 p-6 ${look}`}>
             <h2>{t(`safety.${group}`)}</h2>
             <ul className="mt-3 list-disc space-y-2.5 pl-5 leading-relaxed">{[1, 2, 3, 4].map((item) => <li key={item}>{t(`safety.${group}${item}`)}</li>)}</ul>
           </section>

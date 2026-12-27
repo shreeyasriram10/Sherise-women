@@ -36,7 +36,8 @@ export function createApp({ store, documents, deskKey, allowedOrigin = "", limit
   const limiters = {
     submitLimit: rateLimit({ windowMs: minutes(15), max: limits.submit ?? 12 }),
     messageLimit: rateLimit({ windowMs: minutes(5), max: limits.message ?? 40 }),
-    guessLimit: rateLimit({ windowMs: minutes(15), max: limits.guess ?? 20, countOnlyFailures: true })
+    guessLimit: rateLimit({ windowMs: minutes(15), max: limits.guess ?? 20, countOnlyFailures: true }),
+    demoLimit: rateLimit({ windowMs: minutes(15), max: limits.demo ?? 40 })
   };
 
   app.get("/api/health", (_req, res) => res.json({ ok: true, service: "SheRise API" }));
@@ -75,7 +76,7 @@ export function createApp({ store, documents, deskKey, allowedOrigin = "", limit
     next();
   });
 
-  const context = { store, documents, ...limiters };
+  const context = { store, documents, demo: Boolean(demoPassword), ...limiters };
   accountRoutes(app, context);
   requestRoutes(app, context);
   safetyRoutes(app, context);

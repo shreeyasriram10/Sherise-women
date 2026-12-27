@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useLanguage } from "../i18n";
 import { api } from "../lib/api";
 import Notice from "./Notice";
+import VoiceInput from "./VoiceInput";
 
 function Countdown({ dueAt }) {
   const [left, setLeft] = useState(() => Date.parse(dueAt) - Date.now());
@@ -48,7 +49,7 @@ export function SafetyTools() {
           <form className="space-y-4" onSubmit={(event) => { event.preventDefault(); run("timer", () => api.startCheckin({ minutes: Number(minutes), note })); }}>
             {status === "Safe" ? <Notice tone="good">{t("checkin.done")}</Notice> : null}
             <label className="label">{t("checkin.how")}<select value={minutes} onChange={(event) => setMinutes(event.target.value)} className="field">{[15, 30, 60, 120, 240, 480].map((value) => <option key={value} value={value}>{t(`checkin.${value}`)}</option>)}</select></label>
-            <label className="label">{t("checkin.note")}<span className="hint block">{t("checkin.noteHint")}</span><input value={note} onChange={(event) => setNote(event.target.value)} maxLength={200} className="field" /></label>
+            <label className="label">{t("checkin.note")}<span className="hint block">{t("checkin.noteHint")}</span><VoiceInput value={note} onChange={(event) => setNote(event.target.value)} maxLength={200} className="field" /></label>
             <button type="submit" className="btn-main">{t("checkin.start")}</button>
           </form>
         )}
@@ -70,7 +71,7 @@ export function SafetyTools() {
           </div>
         ) : (
           <form className="space-y-4" onSubmit={(event) => { event.preventDefault(); run("contact", () => api.saveContact(contact)); }}>
-            <label className="label">{t("contact.name")}<input value={contact.name} onChange={(event) => setContact({ ...contact, name: event.target.value })} required minLength={2} maxLength={60} autoComplete="off" className="field" /></label>
+            <label className="label">{t("contact.name")}<VoiceInput value={contact.name} onChange={(event) => setContact({ ...contact, name: event.target.value })} required minLength={2} maxLength={60} autoComplete="off" className="field" /></label>
             <label className="label">{t("contact.phone")}<input type="tel" value={contact.phone} onChange={(event) => setContact({ ...contact, phone: event.target.value })} required maxLength={20} autoComplete="off" className="field" /></label>
             {["contactAgreed", "shareWithDesk"].map((name) => <label key={name} className="flex cursor-pointer items-start gap-3"><input type="checkbox" checked={contact[name]} onChange={(event) => setContact({ ...contact, [name]: event.target.checked })} required={name === "contactAgreed"} className="mt-0.5 h-6 w-6 shrink-0 accent-plum-700" />{t(`contact.${name}`)}</label>)}
             <button type="submit" className="btn-main">{t("save")}</button>

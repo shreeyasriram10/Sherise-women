@@ -46,6 +46,7 @@ export const api = {
   me: () => get("/auth/me"),
   register: (body) => post("/auth/register", body),
   login: (body) => post("/auth/login", body),
+  demoLogin: (role) => post("/auth/demo", { role }),
   logout: () => post("/auth/logout"),
   reset: (body) => post("/auth/reset", body),
   updateMe: (body) => request("PATCH", "/auth/me", body),

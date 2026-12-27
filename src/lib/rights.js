@@ -1,0 +1,22 @@
+// [English, Tamil, Telugu]. General information; a legal aid lawyer who speaks the language should check it.
+export const RIGHTS_NOTE = ["General information, not legal advice. A legal aid lawyer can tell you what applies to you.", "இது பொதுவான தகவல். சட்ட ஆலோசனை அல்ல. உங்களுக்கு எது பொருந்தும் என்று சட்ட உதவி வழக்கறிஞர் சொல்வார்.", "ఇది సాధారణ సమాచారం. న్యాయ సలహా కాదు. మీకు ఏది వర్తిస్తుందో న్యాయ సహాయ లాయర్ చెప్పగలరు."];
+export const RIGHTS = [
+  { icon: "scale", colour: "bg-[#1f5fa8]", source: "Legal Services Authorities Act 1987, section 12",
+    title: ["A free lawyer", "இலவச வழக்கறிஞர்", "ఉచిత లాయర్"],
+    text: ["Every woman in India can get free legal aid, whatever her income. Call 15100, or go to the Legal Services Authority at your district court.", "இந்தியாவில் ஒவ்வொரு பெண்ணும், வருமானம் எவ்வளவு என்றாலும், இலவச சட்ட உதவி பெறலாம். 15100 ஐ அழையுங்கள், அல்லது மாவட்ட நீதிமன்றத்தில் உள்ள சட்டப் பணிகள் ஆணையத்திற்குச் செல்லுங்கள்.", "భారతదేశంలో ప్రతి మహిళ, ఆదాయం ఎంతైనా, ఉచిత న్యాయ సహాయం పొందవచ్చు. 15100కు కాల్ చేయండి, లేదా జిల్లా కోర్టులోని న్యాయ సేవల సంస్థకు వెళ్ళండి."] },
+  { icon: "house", colour: "bg-[#b3261e]", source: "Protection of Women from Domestic Violence Act 2005",
+    title: ["Protection at home", "வீட்டில் பாதுகாப்பு", "ఇంట్లో రక్షణ"],
+    text: ["A magistrate can order someone to stop hurting you, let you stay in the home, and pay for your needs. This covers physical, verbal, emotional, sexual and economic abuse. A Protection Officer can help you apply.", "உங்களைத் துன்புறுத்துவதை நிறுத்தவும், வீட்டில் உங்களை இருக்க விடவும், உங்கள் தேவைகளுக்குப் பணம் தரவும் நீதிபதி உத்தரவிடலாம். உடல், சொல், மனம், பாலியல், பணம் சார்ந்த கொடுமை எல்லாம் இதில் அடங்கும். விண்ணப்பிக்கப் பாதுகாப்பு அலுவலர் உதவுவார்.", "మిమ్మల్ని బాధించడం ఆపమని, ఇంట్లో ఉండనివ్వమని, మీ అవసరాలకు డబ్బు ఇవ్వమని మేజిస్ట్రేట్ ఆదేశించవచ్చు. శారీరక, మాటల, మానసిక, లైంగిక, ఆర్థిక వేధింపులు అన్నీ ఇందులోకి వస్తాయి. దరఖాస్తుకు రక్షణ అధికారి సహాయం చేస్తారు."] },
+  { icon: "shield", colour: "bg-[#2b6e3f]", source: "Bharatiya Nagarik Suraksha Sanhita 2023, section 173",
+    title: ["Any police station must take your complaint", "எந்தக் காவல் நிலையமும் உங்கள் புகாரை ஏற்க வேண்டும்", "ఏ పోలీస్ స్టేషన్ అయినా మీ ఫిర్యాదు తీసుకోవాలి"],
+    text: ["For a serious crime, the police must record it even if it happened somewhere else. This is called a Zero FIR. You can ask for a free copy.", "கடுமையான குற்றம் வேறு இடத்தில் நடந்திருந்தாலும் காவல்துறை பதிவு செய்ய வேண்டும். இதன் பெயர் ஜீரோ எஃப்.ஐ.ஆர். இலவச நகல் கேட்கலாம்.", "తీవ్రమైన నేరం వేరే చోట జరిగినా పోలీసులు నమోదు చేయాలి. దీన్ని జీరో ఎఫ్‌ఐఆర్ అంటారు. ఉచిత కాపీ అడగవచ్చు."] },
+  { icon: "rupee", colour: "bg-[#8a4b1f]", source: "Dowry Prohibition Act 1961; Bharatiya Nyaya Sanhita 2023, sections 85 and 86",
+    title: ["Dowry is a crime", "வரதட்சணை ஒரு குற்றம்", "కట్నం నేరం"],
+    text: ["Asking for, giving or taking dowry is against the law. Cruelty by a husband or his family is also a crime.", "வரதட்சணை கேட்பது, கொடுப்பது, வாங்குவது சட்டவிரோதம். கணவர் அல்லது அவர் குடும்பம் செய்யும் கொடுமையும் குற்றம்.", "కట్నం అడగడం, ఇవ్వడం, తీసుకోవడం చట్టవిరుద్ధం. భర్త లేదా అతని కుటుంబం చేసే క్రూరత్వం కూడా నేరం."] },
+  { icon: "bag", colour: "bg-[#0b6b73]", source: "Sexual Harassment of Women at Workplace Act 2013",
+    title: ["Safety at work", "வேலை இடத்தில் பாதுகாப்பு", "పని చోట భద్రత"],
+    text: ["You can complain about sexual harassment to your workplace’s Internal Committee, or to the district’s Local Committee. Complain within 3 months if you can.", "பாலியல் தொல்லை பற்றி உங்கள் பணியிடத்தின் உள் குழுவிடம், அல்லது மாவட்டத்தின் உள்ளூர்க் குழுவிடம் புகார் அளிக்கலாம். முடிந்தால் 3 மாதங்களுக்குள் புகார் அளியுங்கள்.", "లైంగిక వేధింపుల గురించి మీ పని చోటి అంతర్గత కమిటీకి, లేదా జిల్లా స్థానిక కమిటీకి ఫిర్యాదు చేయవచ్చు. వీలైతే 3 నెలల లోపు ఫిర్యాదు చేయండి."] },
+  { icon: "building", colour: "bg-[#6f2f5e]", source: "One Stop Centre scheme, Ministry of Women and Child Development",
+    title: ["One place for many kinds of help", "எல்லா உதவியும் ஒரே இடத்தில்", "అన్ని సహాయాలు ఒకే చోట"],
+    text: ["One Stop Centres offer medical care, police help, legal advice, counselling and a short stay. Call 181 to find the nearest one.", "ஒன் ஸ்டாப் சென்டரில் மருத்துவம், காவல் உதவி, சட்ட ஆலோசனை, மன ஆலோசனை, குறுகிய காலத் தங்குமிடம் கிடைக்கும். அருகில் உள்ளதை அறிய 181 ஐ அழையுங்கள்.", "వన్ స్టాప్ సెంటర్లలో వైద్యం, పోలీసు సహాయం, న్యాయ సలహా, కౌన్సెలింగ్, కొద్ది రోజుల వసతి లభిస్తాయి. దగ్గరలోని దాని కోసం 181కు కాల్ చేయండి."] }
+];

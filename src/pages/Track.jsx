@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Chat, { formatTime } from "../components/Chat";
+import Banner from "../components/Banner";
 import Notice from "../components/Notice";
 import Tag from "../components/Tag";
 import { useLanguage } from "../i18n";
@@ -57,8 +58,7 @@ function Track() {
   if (!request) {
     return (
       <div className="mx-auto max-w-xl">
-        <h1>{t("track.title")}</h1>
-        <p className="mt-3 text-lg">{t("track.lead")}</p>
+        <Banner icon="mail" colour="bg-[#1f5fa8]" title={t("track.title")} text={t("track.lead")} />
         <form className="panel mt-7 space-y-5" autoComplete="off" onSubmit={(event) => {
           event.preventDefault();
           setDeleted(false);

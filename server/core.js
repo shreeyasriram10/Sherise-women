@@ -189,6 +189,9 @@ export function selfView(user) {
 
 /* ---------- Things that fall due. Runs when anyone uses the site. ---------- */
 
+// What people type into the shared demo is cleared after a day.
+const oldDemo = (item, time) => item.demo && item.memberId && Date.parse(item.createdAt) < time - 24 * HOUR;
+
 export function hasDueWork(data) {
   const time = Date.now();
   return (
@@ -196,6 +199,7 @@ export function hasDueWork(data) {
     data.sessions.some((entry) => Date.parse(entry.expiresAt) < time) ||
     data.cases.some(
       (item) =>
+        oldDemo(item, time) ||
         (item.status === "Resolved" && !item.escalation && Date.parse(item.resolvedAt) < time - RETENTION_DAYS * 24 * HOUR) ||
         (item.followUpAt && !item.followUpSent && Date.parse(item.followUpAt) <= time) ||
         (item.appointments ?? []).some((entry) => entry.status === "Confirmed" && !entry.reminded && Date.parse(entry.at) - time < 24 * HOUR && Date.parse(entry.at) > time)
@@ -222,5 +226,5 @@ export function runDueWork(data) {
     }
   }
   data.sessions = data.sessions.filter((entry) => Date.parse(entry.expiresAt) >= time);
-  data.cases = data.cases.filter((item) => item.status !== "Resolved" || item.escalation || Date.parse(item.resolvedAt) >= time - RETENTION_DAYS * 24 * HOUR);
+  data.cases = data.cases.filter((item) => !oldDemo(item, time) && (item.status !== "Resolved" || item.escalation || Date.parse(item.resolvedAt) >= time - RETENTION_DAYS * 24 * HOUR));
 }
