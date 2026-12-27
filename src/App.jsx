@@ -1,38 +1,44 @@
+import { useEffect } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
-import Navbar from "./components/Navbar";
-import EmergencyButton from "./components/EmergencyButton";
-import TrustSafetyBanner from "./components/TrustSafetyBanner";
-import Home from "./pages/Home";
+import Header from "./components/Header";
+import Footer from "./components/Footer";
+import Desk from "./pages/Desk";
+import GetHelp from "./pages/GetHelp";
 import Health from "./pages/Health";
+import Home from "./pages/Home";
+import Rights from "./pages/Rights";
+import Track from "./pages/Track";
 import Volunteer from "./pages/Volunteer";
-import VolunteerRegister from "./pages/VolunteerRegister";
 import VolunteerDashboard from "./pages/VolunteerDashboard";
-import Government from "./pages/Government";
+import { useLanguage } from "./i18n";
 
 function App() {
-  const location = useLocation();
-  const isHomePage = location.pathname === "/";
+  const { pathname, hash } = useLocation();
+  const { t } = useLanguage();
+
+  // A link to one guide (/health#period) scrolls itself.
+  useEffect(() => { if (!hash) window.scrollTo(0, 0); }, [pathname]);
 
   return (
-    <div className={`relative flex min-h-screen flex-col text-purple-900 ${isHomePage ? "h-screen overflow-hidden" : "overflow-auto"}`}>
-      <div className="pointer-events-none absolute inset-0 star-layer" />
-      <div className="pointer-events-none absolute -left-24 top-20 h-72 w-72 rounded-full bg-pink-300/35 blur-3xl" />
-      <div className="pointer-events-none absolute -right-20 top-12 h-72 w-72 rounded-full bg-purple-300/35 blur-3xl" />
-      <div className="pointer-events-none absolute bottom-8 left-1/3 h-56 w-56 rounded-full bg-violet-200/40 blur-3xl" />
-      <Navbar />
-      <TrustSafetyBanner />
-      <main className={`relative mx-auto flex-1 w-full max-w-7xl px-4 py-0 sm:px-6 lg:px-8 ${isHomePage ? "overflow-hidden" : "overflow-visible"}`}>
+    <div className="flex min-h-screen flex-col">
+      <a href="#content" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3">{t("skip")}</a>
+      <Header />
+      <main id="content" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/get-help" element={<GetHelp />} />
+          <Route path="/my-request" element={<Track />} />
           <Route path="/health" element={<Health />} />
+          <Route path="/rights" element={<Rights />} />
           <Route path="/volunteer" element={<Volunteer />} />
-          <Route path="/volunteer-register" element={<VolunteerRegister />} />
           <Route path="/volunteer-dashboard" element={<VolunteerDashboard />} />
-          <Route path="/government" element={<Government />} />
+          <Route path="/desk" element={<Desk />} />
+          <Route path="/volunteer-register" element={<Navigate to="/volunteer" replace />} />
+          <Route path="/government" element={<Navigate to="/rights" replace />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
-      <EmergencyButton />
+      <Footer />
     </div>
   );
 }

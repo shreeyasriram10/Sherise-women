@@ -1,0 +1,41 @@
+{
+  "volunteers": [],
+  "cases": [
+    {
+      "id": "C-101",
+      "category": "Violence or abuse at home",
+      "description": "SAMPLE DATA: I am being hurt at home and I am afraid to stay tonight.",
+      "location": "Villupuram",
+      "language": "ta",
+      "urgent": true,
+      "status": "Open",
+      "source": "Form",
+      "escalationConsent": true,
+      "createdAt": "2026-12-20T09:30:00.000Z"
+    },
+    {
+      "id": "C-102",
+      "category": "Health or pregnancy",
+      "description": "SAMPLE DATA: I need help reaching a clinic for my pregnancy check-up.",
+      "location": "Madurai",
+      "language": "ta",
+      "urgent": false,
+      "status": "Open",
+      "source": "Voice",
+      "escalationConsent": false,
+      "createdAt": "2026-12-21T05:10:00.000Z"
+    },
+    {
+      "id": "C-103",
+      "category": "Dowry pressure",
+      "description": "SAMPLE DATA: My in-laws keep asking for money and shouting at me.",
+      "location": "Cuddalore",
+      "language": "en",
+      "urgent": false,
+      "status": "Open",
+      "source": "Form",
+      "escalationConsent": true,
+      "createdAt": "2026-12-22T14:45:00.000Z"
+    }
+  ]
+}

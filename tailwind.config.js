@@ -4,31 +4,13 @@ export default {
   theme: {
     extend: {
       colors: {
-        sherise: {
-          lavender: "#DCCEF5",
-          blush: "#F9D7E4",
-          cream: "#FFF9FC",
-          berry: "#7A4E6D",
-          moss: "#65836F"
-        }
+        plum: { 50: "#fbf5f9", 100: "#f5e8f1", 200: "#e8cfe0", 300: "#d3a9c5", 600: "#8a4577", 700: "#6f345f", 800: "#5a2a4d", 900: "#3a1a32" },
+        ink: { DEFAULT: "#33232f", soft: "#67545f" },
+        leaf: { 50: "#eef6f0", 200: "#c4dfcb", 700: "#2f6b45" },
+        amber: { 50: "#fdf5e4", 200: "#f0d9a6", 800: "#7a4f08" },
+        alert: { 50: "#fdf0ee", 200: "#f3c9c3", 600: "#b9291c", 700: "#981f14" }
       },
-      boxShadow: {
-        soft: "0 12px 30px rgba(122, 78, 109, 0.15)"
-      },
-      animation: {
-        drift: "drift 7s ease-in-out infinite",
-        riseIn: "riseIn 0.7s ease-out forwards"
-      },
-      keyframes: {
-        drift: {
-          "0%, 100%": { transform: "translateY(0px)" },
-          "50%": { transform: "translateY(-10px)" }
-        },
-        riseIn: {
-          "0%": { opacity: "0", transform: "translateY(16px)" },
-          "100%": { opacity: "1", transform: "translateY(0)" }
-        }
-      }
+      fontFamily: { sans: ['"Hind Madurai"', '"Hind Guntur"', "system-ui", "sans-serif"] }
     }
   },
   plugins: []

@@ -1,0 +1,61 @@
+import { useState } from "react";
+import { useLanguage } from "../i18n";
+import Notice from "./Notice";
+
+const formatTime = (value) => new Date(value).toLocaleString([], { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+
+/** The conversation between a woman and her volunteer. "me" is whose screen this is. */
+function Chat({ me, messages, onSend, closed = false, labels }) {
+  const { errorText } = useLanguage();
+  const [draft, setDraft] = useState("");
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+
+  const submit = async (event) => {
+    event.preventDefault();
+    if (!draft.trim() || sending) return;
+    setSending(true);
+    setError("");
+    try {
+      await onSend(draft);
+      setDraft("");
+    } catch (problem) {
+      setError(errorText(problem));
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      {messages.length ? (
+        <ol className="space-y-3" aria-live="polite">
+          {messages.map((message) => (
+            <li key={message.id} className={`flex ${message.from === me ? "justify-end" : ""}`}>
+              <div className={`max-w-[85%] rounded-xl px-4 py-3 ${message.from === me ? "bg-plum-700 text-white" : "bg-plum-100"}`}>
+                <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{message.text}</p>
+                <p className={`mt-1 text-sm ${message.from === me ? "text-plum-100" : "text-ink-soft"}`}>
+                  {message.from === me ? labels.me : labels.other}, {formatTime(message.at)}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      ) : <p className="text-ink-soft">{labels.empty}</p>}
+
+      {closed ? null : (
+        <form onSubmit={submit} className="space-y-3">
+          <label className="label">
+            {labels.write}
+            <textarea value={draft} onChange={(event) => setDraft(event.target.value)} rows={3} maxLength={1000} className="field" />
+          </label>
+          <Notice>{error}</Notice>
+          <button type="submit" disabled={sending || !draft.trim()} className="btn-main">{labels.send}</button>
+        </form>
+      )}
+    </div>
+  );
+}
+
+export { formatTime };
+export default Chat;

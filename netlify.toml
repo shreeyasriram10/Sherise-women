@@ -1,0 +1,4 @@
+# Hosts the site only. The API needs a separate host: set VITE_API_URL here and ALLOWED_ORIGIN there.
+[build]
+  command = "npm run build"
+  publish = "dist"
