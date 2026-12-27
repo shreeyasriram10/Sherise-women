@@ -28,6 +28,7 @@ export function deskRoutes(app, { store, documents }) {
           return { id: entry.id, username: user?.username, dueAt: entry.dueAt, note: entry.note, contact: user?.trustedContact?.shareWithDesk ? { name: user.trustedContact.name, phone: user.trustedContact.phone } : null };
         }),
         feedback: data.cases.filter((item) => item.feedback?.status === "Waiting" && !item.demo).map((item) => ({ caseId: item.id, rating: item.feedback.rating, comment: item.feedback.comment, volunteer: person(data, item.assignedVolunteerId) })),
+        earlier: data.volunteers.map(({ id, fullName, email, phone, role, location, languages, createdAt }) => ({ id, fullName, email, phone, role, location, languages, createdAt })).reverse(),
         waiting: data.cases.filter((item) => item.status === "Open" && !item.demo).length,
         audit: data.audit.slice(-100).reverse()
       }))

@@ -153,3 +153,8 @@ test("words of danger are found, and ordinary words are not mistaken for them", 
   assert.deepEqual(understand("help me get a loan"), { urgent: "", place: "/resources" });
   assert.equal(understand("help").place, "/get-help");
 });
+
+test("volunteers who applied on the earlier website are kept", async () => {
+  const { withCollections } = await import("../collections.js");
+  assert.equal(withCollections({ volunteers: [{ id: "1" }], cases: [] }).volunteers.length, 1);
+});

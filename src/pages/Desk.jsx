@@ -216,6 +216,7 @@ function Desk() {
       )), "No new feedback.")}
       <Announce act={act} />
       {reviewed.length ? section("Reviewed volunteers", reviewed.map((person) => <VolunteerReview key={person.id} person={person} act={act} fail={fail} />)) : null}
+      {data.earlier.length ? section("Applications from the earlier website", data.earlier.map((one) => <article key={one.id} className="panel [overflow-wrap:anywhere]"><p className="font-semibold text-plum-900">{one.fullName}, {one.role}</p><p>{[one.phone, one.email, one.location, one.languages].filter(Boolean).join(", ")}</p><p className="hint">Please ask this person to apply again with an account.</p></article>)) : null}
       <details className="panel"><summary className="cursor-pointer font-semibold text-plum-900">What the desk has done</summary><ul className="mt-3 divide-y divide-plum-200">{data.audit.map((entry) => <li key={entry.id} className="py-2">{formatTime(entry.at)}, {entry.by}: {entry.action} ({entry.subject})</li>)}</ul></details>
     </div>
   );
