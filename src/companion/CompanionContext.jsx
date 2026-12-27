@@ -28,6 +28,7 @@ export function CompanionProvider({ children }) {
   const [emergency, setEmergency] = useState("");
   const [mood, setMood] = useState("");
   const [spoken, setSpoken] = useState(language);
+  const [simple, setSimple] = useState(false); // the AI refused, so the voice commands that need no AI take over
   const engine = useRef(null);
   const starting = useRef(0);
   const lastWord = useRef(0);
@@ -85,7 +86,7 @@ export function CompanionProvider({ children }) {
         if (["fill_form", "review_form"].includes(name) && result.ok) { feel("glad"); makeRoom(); }
         return result;
       },
-      onProblem: (what) => { if (!alive()) return; if (what === "lost") end("lost"); else { setProblem(what); if (["blocked", "nomic"].includes(what)) setMic(false); if (what === "resting") setState("listening"); } }
+      onProblem: (what) => { if (!alive()) return; if (["lost", "resting"].includes(what)) end(what); else { setProblem(what); if (["blocked", "nomic"].includes(what)) setMic(false); } }
     };
     try {
       const session = await api.companionSession({ language: now.current.spoken, history: past.map((line) => `${line.who === "you" ? "She" : "Asha"}: ${line.text}`).join("\n") });
@@ -128,9 +129,10 @@ export function CompanionProvider({ children }) {
   useEffect(() => () => engine.current?.end(), []);
 
   const value = {
-    available: Boolean(config.companion), view, state, lines, muted, mic, problem, emergency, mood, spoken,
+    available: Boolean(config.companion) && !simple, simple, view, state, lines, muted, mic, problem, emergency, mood, spoken,
     open: () => { voice.stop(); setView("full"); }, setView, start, end,
     close: () => { end(); setView("closed"); setLines([]); setEmergency(""); },
+    useSimple: () => { end(); setLines([]); setView("closed"); setSimple(true); },
     hideEmergency: () => setEmergency(""),
     say: (text) => { setProblem(""); add("you", `typed-${Date.now()}`, () => text); engine.current?.say(text); const signal = findSignal(text); if (signal === "danger" || signal === "crisis") setEmergency(signal); },
     toggleMute: () => { const next = !muted; engine.current?.mute(next); setMuted(next); },

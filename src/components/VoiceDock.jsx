@@ -84,6 +84,8 @@ function VoiceDock({ hidden }) {
   const { t, language } = useLanguage();
   const companion = useCompanion();
   const talking = companion.view !== "closed";
+  // When the AI cannot answer, the simple voice commands open in its place.
+  useEffect(() => { if (companion.simple) setSpeaking(true); }, [companion.simple]);
   const { on, noVoice, start, stop, pageChanged } = useVoice();
   const { pathname, search } = useLocation();
   const [speaking, setSpeaking] = useState(false);

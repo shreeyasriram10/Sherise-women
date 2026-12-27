@@ -83,6 +83,7 @@ function Companion() {
         {!live ? (
           <>
             {small ? null : <div role="group" aria-label={t("language")} className="flex flex-wrap gap-1.5">{SPOKEN.map(([id, name]) => <button key={id} type="button" lang={id} aria-pressed={spoken === id} onClick={() => her.choose(id)} className={`min-h-[44px] rounded-full border px-3.5 font-semibold ${spoken === id ? "border-plum-800 bg-plum-800 text-white" : "border-plum-300 text-plum-800"}`}>{name}</button>)}</div>}
+            {problem === "resting" ? <button type="button" onClick={her.useSimple} className="btn w-full bg-[#4a3fa3] text-white hover:bg-[#372e80]"><Icon name="mic" />{t("simple")}</button> : null}
             <div className="flex flex-wrap gap-2">
               <button type="button" onClick={() => her.start(true)} className="btn min-w-0 flex-1 bg-[#0b6b73] !px-3 text-white hover:bg-[#084f55]"><Icon name="mic" />{problem ? t("again") : t("start")}</button>
               {small ? null : <button type="button" onClick={() => her.start(false)} className="btn-quiet !px-4">{t("type")}</button>}
