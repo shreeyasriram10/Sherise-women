@@ -1,6 +1,6 @@
 // Keeps the helplines and health guides working without internet.
 // Requests to /api are never stored: they can hold someone's story.
-const CACHE = "sherise-v1";
+const CACHE = "sherise-v2";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

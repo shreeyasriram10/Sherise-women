@@ -1,194 +1,241 @@
-import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, Navigate } from "react-router-dom";
+import Appointments from "../components/Appointments";
 import Chat, { formatTime } from "../components/Chat";
+import Guide from "../components/Guide";
 import Notice from "../components/Notice";
+import ReportBlock from "../components/ReportBlock";
+import Tabs, { useTab } from "../components/Tabs";
 import Tag from "../components/Tag";
+import Updates from "../components/Updates";
 import { LANGUAGES, useLanguage } from "../i18n";
+import { useAccount, usePolling } from "../lib/account";
 import { api } from "../lib/api";
-import { CATEGORIES } from "../lib/categories";
-import { getVolunteerToken } from "../lib/session";
+import { CATEGORIES, LICENSED_ROLES } from "../lib/categories";
 
-const REFRESH_MS = 20000;
 const languageName = (id) => LANGUAGES.find((item) => item.id === id)?.name ?? id;
+const WAYS = { chat: "messages", call: "phone call", meet: "meeting in person" };
+const STATUS_TEXT = {
+  Pending: ["Waiting for our desk", "Upload your identity proof below if you have not. A person checks every application."],
+  "Under review": ["Our desk is checking your application", "You will get an update here when there is a decision."],
+  Approved: ["You are approved", ""],
+  Rejected: ["Your application was not approved", "You can upload a clearer document, and our desk will look again."],
+  Suspended: ["Your account is suspended", "You cannot see or answer requests. The support desk has the details."]
+};
 
 function Summary({ item }) {
   return (
     <>
-      <div className="flex flex-wrap items-center gap-2">
-        <h3 className="mr-1">{item.id}</h3>
-        {item.urgent ? <Tag tone="urgent">Urgent</Tag> : null}
-        <Tag>{item.category}</Tag>
-        {item.needsSecondLook ? <Tag tone="wait">Needs a second look</Tag> : null}
-      </div>
+      <div className="flex flex-wrap items-center gap-2"><h3 className="mr-1">{item.id}</h3>{item.urgent ? <Tag tone="urgent">Urgent</Tag> : null}<Tag>{item.category}</Tag>{item.needsSecondLook ? <Tag tone="wait">Needs a second look</Tag> : null}{item.unread ? <Tag tone="urgent">{item.unread} new</Tag> : null}</div>
       <p className="mt-3 max-w-[70ch] whitespace-pre-wrap leading-relaxed [overflow-wrap:anywhere]">{item.description}</p>
-      <p className="hint mt-2">{[item.location || "Area not given", `writes in ${languageName(item.language)}`, formatTime(item.createdAt)].join(" · ")}</p>
+      <p className="hint mt-2">{[item.memberName, item.location || "Area not given", `writes in ${languageName(item.language)}`, `reach her by ${item.contactWays.map((way) => WAYS[way]).join(", ")}`, formatTime(item.createdAt)].filter(Boolean).join(" · ")}</p>
     </>
   );
 }
 
-function ActiveCase({ item, act, refresh }) {
+const localInput = (value) => { if (!value) return ""; const date = new Date(value); return new Date(date - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
+
+function ActiveCase({ item, act, reload }) {
   const [notes, setNotes] = useState(item.notes);
+  const [followUp, setFollowUp] = useState(localInput(item.followUpAt));
   const [reason, setReason] = useState("");
   const [saved, setSaved] = useState(false);
+  const { loadNotifications } = useAccount();
+  const markRead = () => { if (item.unread) api.caseAction(item.id, "read").then(() => { reload(); loadNotifications(); }).catch(() => {}); };
 
   return (
-    <article className="panel">
+    <article className="panel" id={item.id}>
       <Summary item={item} />
       <div className="mt-6 grid gap-8 border-t border-plum-200 pt-6 lg:grid-cols-[1.4fr_1fr]">
-        <Chat
-          me="volunteer" messages={item.messages}
-          onSend={async (text) => { await api.caseAction(item.id, "messages", { text }); await refresh(); }}
-          labels={{ me: "You", other: "Requester", empty: "Start by asking if she is safe right now, and if it is safe to write to her here.", write: "Write to her", send: "Send" }}
-        />
+        <div onFocus={markRead} onPointerEnter={markRead}>
+          <Chat me="volunteer" messages={item.messages} seenAt={item.readByOther} onSend={async (text) => { await api.caseAction(item.id, "messages", { text }); await reload(); }}
+            labels={{ me: "You", other: item.memberName || "Requester", empty: "Start by asking if she is safe right now, and if it is safe to write to her here.", write: "Write to her", send: "Send" }} />
+        </div>
         <div className="space-y-7">
-          <form className="space-y-3" onSubmit={async (event) => { event.preventDefault(); setSaved(await act(() => api.saveNotes(item.id, notes))); }}>
-            <label className="label">Private notes
-              <span className="hint block">She cannot see these. The support desk can, if this is escalated.</span>
-              <textarea value={notes} onChange={(event) => { setNotes(event.target.value); setSaved(false); }} rows={3} maxLength={2000} className="field" />
-            </label>
+          <section><h4 className="label mb-2">Appointments</h4>{item.hasAccount ? <Appointments item={item} me="volunteer" onChange={reload} /> : <p>She has no account, so agree on a time in messages.</p>}</section>
+          <form className="space-y-3" onSubmit={async (event) => { event.preventDefault(); setSaved(await act(() => api.saveNotes(item.id, { notes, followUpAt: followUp ? new Date(followUp).toISOString() : "" }))); }}>
+            <label className="label">Private notes<span className="hint block">She cannot see these. The support desk can, if this is escalated.</span><textarea value={notes} onChange={(event) => { setNotes(event.target.value); setSaved(false); }} rows={3} maxLength={2000} className="field" /></label>
+            <label className="label">Remind me to follow up<input type="datetime-local" value={followUp} onChange={(event) => { setFollowUp(event.target.value); setSaved(false); }} className="field" /></label>
             <button type="submit" className="btn-quiet">{saved ? "Saved" : "Save notes"}</button>
           </form>
-
           <section>
             <h4 className="label">Share with the support desk</h4>
-            {item.escalation ? (
-              <p className="mt-1">{item.escalation.id}: {item.escalation.status}{item.escalation.authority ? `, ${item.escalation.authority}` : ""}</p>
-            ) : item.escalationConsent ? (
-              <form className="mt-1 space-y-3" onSubmit={(event) => { event.preventDefault(); act(() => api.caseAction(item.id, "escalate", { reason })); }}>
-                <label className="block">Why does this need an authority?
-                  <input value={reason} onChange={(event) => setReason(event.target.value)} required minLength={5} maxLength={500} className="field" />
-                </label>
-                <button type="submit" className="btn-quiet">Escalate</button>
-              </form>
-            ) : <p className="mt-1">She has not agreed to this. You can ask her in a message. She can allow it from her own page.</p>}
+            {item.escalation ? <p className="mt-1">{item.escalation.id}: {item.escalation.status}{item.escalation.authority ? `, ${item.escalation.authority}` : ""}</p>
+              : item.escalationConsent ? (
+                <form className="mt-1 space-y-3" onSubmit={(event) => { event.preventDefault(); act(() => api.caseAction(item.id, "escalate", { reason })); }}>
+                  <label className="block">Why does this need an authority?<input value={reason} onChange={(event) => setReason(event.target.value)} required minLength={5} maxLength={500} className="field" /></label>
+                  <button type="submit" className="btn-quiet">Escalate</button>
+                </form>
+              ) : <p className="mt-1">She has not agreed to this. You can ask her in a message. She can allow it from her own page.</p>}
           </section>
-
           <div className="flex flex-wrap gap-3">
             <button type="button" onClick={() => window.confirm("Close this request? She will not be able to write to you after this.") && act(() => api.caseAction(item.id, "resolve"))} className="btn-main">Mark as resolved</button>
             {item.escalation ? null : <button type="button" onClick={() => window.confirm("Hand this back so another volunteer can take it?") && act(() => api.caseAction(item.id, "release"))} className="btn-quiet">Hand back</button>}
           </div>
+          <section><h4 className="label mb-2">Something wrong?</h4><ReportBlock id={item.id} who="member" onChange={reload} /></section>
         </div>
       </div>
     </article>
   );
 }
 
-function VolunteerDashboard() {
+function Documents({ volunteer }) {
+  const { setUser } = useAccount();
   const { errorText } = useLanguage();
-  const [data, setData] = useState(null);
-  const [error, setError] = useState("");
-  const [blocked, setBlocked] = useState(!getVolunteerToken());
-  const [category, setCategory] = useState("");
-  const [search, setSearch] = useState("");
-
-  const refresh = useCallback(async () => {
-    try {
-      setData(await api.cases());
-      setBlocked(false);
-      return true;
-    } catch (problem) {
-      if (problem.status === 401 || problem.status === 403) setBlocked(true);
-      else setError(errorText(problem));
-      return false;
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!getVolunteerToken()) return undefined;
-    refresh();
-    const timer = setInterval(() => { if (!document.hidden) refresh(); }, REFRESH_MS);
-    return () => clearInterval(timer);
-  }, [refresh]);
-
-  const act = async (action) => {
-    setError("");
-    try {
-      await action();
-      return await refresh();
-    } catch (problem) {
-      setError(problem.status ? problem.message : errorText(problem));
-      await refresh();
-      return false;
-    }
+  const [message, setMessage] = useState({});
+  const upload = async (kind, input) => {
+    const file = input.files[0];
+    if (!file) return;
+    const say = (tone, text) => setMessage({ [kind]: { tone, text } });
+    if (file.size > 3 * 1024 * 1024) { input.value = ""; return say("error", "That file is too large. The limit is 3 MB."); }
+    if (volunteer.status === "Approved" && kind === "identity" && !window.confirm("A new identity document needs a new check. You will not see requests until then. Continue?")) { input.value = ""; return; }
+    say("wait", "Uploading…");
+    try { setUser((await api.uploadDocument(kind, file)).user); say("good", "Received. A person at our desk will check it."); } catch (problem) { say("error", problem.status ? problem.message : errorText(problem)); }
+    input.value = "";
   };
-
-  if (blocked) {
-    return (
-      <section className="panel mx-auto max-w-2xl space-y-4">
-        <h1>For approved volunteers</h1>
-        <p>Requests are only shown to volunteers our support desk has approved.</p>
-        <Link to="/volunteer" className="btn-main">Apply or check my application</Link>
-      </section>
-    );
-  }
-  if (!data) return error ? <Notice>{error}</Notice> : <p>Loading requests…</p>;
-
-  const query = search.trim().toLowerCase();
-  const open = data.open.filter((item) =>
-    (!category || item.category === category) && (!query || `${item.id} ${item.description} ${item.location}`.toLowerCase().includes(query)));
-
   return (
-    <div className="space-y-12" lang="en">
-      <div>
-        <h1>Volunteer dashboard</h1>
-        <p className="mt-2 text-lg">{data.active.length} with you, {data.open.length} waiting, {data.resolved.length} resolved</p>
-        <div className="mt-4"><Notice>{error}</Notice></div>
+    <section className="panel space-y-5">
+      <div><h2>Your documents</h2><p className="mt-1">Only the support desk can open these. PDF, JPG or PNG, up to 3 MB. Uploading does not verify you: a person has to check it.</p></div>
+      {[["identity", "Identity proof", volunteer.identityCheck], ...(LICENSED_ROLES.includes(volunteer.role) ? [["qualification", `Proof that you are a ${volunteer.role.toLowerCase()}`, volunteer.qualificationCheck]] : [])].map(([kind, label, check]) => {
+        const uploaded = volunteer.documents.find((file) => file.kind === kind);
+        return (
+          <div key={kind} className="rounded-2xl border border-plum-200 p-4">
+            <p className="flex flex-wrap items-center gap-2"><span className="font-semibold text-plum-900">{label}</span><Tag tone={check === "Passed" ? "good" : check === "Failed" ? "urgent" : "wait"}>{check === "Passed" ? "Checked" : check === "Failed" ? "Not accepted" : uploaded ? "Waiting for a check" : "Not uploaded"}</Tag></p>
+            {uploaded ? <p className="hint">Uploaded {formatTime(uploaded.at)}</p> : null}
+            <label className="label mt-2"><span className="sr-only">{label}</span><input type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={(event) => upload(kind, event.target)} className="block w-full py-2 font-normal file:mr-3 file:min-h-[44px] file:cursor-pointer file:rounded-full file:border-0 file:bg-plum-100 file:px-5 file:font-semibold file:text-plum-800" /></label>
+            {message[kind] ? <Notice tone={message[kind].tone}>{message[kind].text}</Notice> : null}
+          </div>
+        );
+      })}
+    </section>
+  );
+}
+
+function Profile({ user }) {
+  const { setUser } = useAccount();
+  const { errorText } = useLanguage();
+  const { volunteer } = user;
+  const [form, setForm] = useState({ available: volunteer.available, categories: volunteer.categories, availability: volunteer.availability, intro: volunteer.intro });
+  const [message, setMessage] = useState(null);
+  const [password, setPassword] = useState("");
+  return (
+    <div className="grid items-start gap-6 lg:grid-cols-2">
+      <form className="panel space-y-5" onSubmit={async (event) => { event.preventDefault(); try { setUser((await api.updateMe(form)).user); setMessage({ tone: "good", text: "Saved" }); } catch (problem) { setMessage({ tone: "error", text: problem.status ? problem.message : errorText(problem) }); } }}>
+        <h2>Your profile</h2>
+        <p>{user.displayName}, {volunteer.role}, {volunteer.location}</p>
+        <label className="flex cursor-pointer items-center gap-3"><input type="checkbox" checked={form.available} onChange={(event) => setForm({ ...form, available: event.target.checked })} className="h-6 w-6 accent-plum-700" /><span className="label">I am available for new requests</span></label>
+        <fieldset><legend className="label">I can help with</legend><div className="mt-1 grid sm:grid-cols-2">{CATEGORIES.map((name) => <label key={name} className="flex min-h-[44px] cursor-pointer items-center gap-3"><input type="checkbox" checked={form.categories.includes(name)} onChange={(event) => setForm({ ...form, categories: event.target.checked ? [...form.categories, name] : form.categories.filter((item) => item !== name) })} className="h-5 w-5 shrink-0 accent-plum-700" />{name}</label>)}</div></fieldset>
+        <label className="label">When are you free?<input value={form.availability} onChange={(event) => setForm({ ...form, availability: event.target.value })} required minLength={2} maxLength={120} className="field" /></label>
+        <label className="label">Short introduction<textarea value={form.intro} onChange={(event) => setForm({ ...form, intro: event.target.value })} rows={2} required minLength={10} maxLength={300} className="field" /></label>
+        {message ? <Notice tone={message.tone}>{message.text}</Notice> : null}
+        <button type="submit" className="btn-main">Save</button>
+      </form>
+      <div className="space-y-6">
+        <Documents volunteer={volunteer} />
+        <details className="panel"><summary className="cursor-pointer font-semibold text-plum-900">Delete my account</summary>
+          <form className="mt-3 space-y-3" onSubmit={async (event) => { event.preventDefault(); try { await api.deleteMe(password); setUser(null); } catch (problem) { setMessage({ tone: "error", text: problem.message }); } }}>
+            <p>This removes your profile and documents. Your open requests go back to the waiting list.</p>
+            <label className="label">Password<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} required autoComplete="current-password" className="field" /></label>
+            <button type="submit" className="btn-alert">Delete my account</button>
+          </form>
+        </details>
       </div>
-
-      <section className="space-y-4">
-        <h2>With you</h2>
-        {data.active.map((item) => <ActiveCase key={item.id} item={item} act={act} refresh={refresh} />)}
-        {data.active.length ? null : <p className="text-ink-soft">You have no active requests. Accept one from the list below.</p>}
-      </section>
-
-      <section className="space-y-4">
-        <h2>Waiting for a volunteer</h2>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <label className="label">Search<input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Number, words or area" className="field" /></label>
-          <label className="label">Type of help
-            <select value={category} onChange={(event) => setCategory(event.target.value)} className="field">
-              <option value="">All</option>
-              {CATEGORIES.map((item) => <option key={item}>{item}</option>)}
-            </select>
-          </label>
-        </div>
-        {open.map((item) => (
-          <article key={item.id} className={`panel ${item.urgent ? "!border-alert-600" : ""}`}>
-            <Summary item={item} />
-            <div className="mt-4 flex flex-wrap gap-3">
-              <button type="button" onClick={() => act(() => api.caseAction(item.id, "accept"))} className="btn-main">Accept</button>
-              <button type="button" onClick={() => act(() => api.caseAction(item.id, "skip"))} className="btn-quiet">Not for me</button>
-              {item.needsSecondLook ? null : <button type="button" onClick={() => act(() => api.caseAction(item.id, "second-look"))} className="btn-quiet">Ask for a second look</button>}
-            </div>
-          </article>
-        ))}
-        {open.length ? null : <p className="text-ink-soft">{data.open.length ? "No requests match your search." : "No one is waiting right now."}</p>}
-      </section>
-
-      {data.skipped.length ? (
-        <section>
-          <h2>Passed on</h2>
-          <ul className="mt-3 divide-y divide-plum-200 border-y border-plum-200">
-            {data.skipped.map((item) => (
-              <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                <span>{item.id}, {item.category}</span>
-                <button type="button" onClick={() => act(() => api.caseAction(item.id, "skip", { undo: true }))} className="btn-quiet">Show again</button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      {data.resolved.length ? (
-        <section>
-          <h2>Resolved</h2>
-          <ul className="mt-3 divide-y divide-plum-200 border-y border-plum-200">
-            {data.resolved.map((item) => <li key={item.id} className="py-3">{item.id}, {item.category}, {formatTime(item.resolvedAt)}</li>)}
-          </ul>
-        </section>
-      ) : null}
     </div>
   );
 }
 
+function VolunteerDashboard() {
+  const { errorText } = useLanguage();
+  const { user, unread, config, signOut, setUser } = useAccount();
+  const { tab, go } = useTab(["requests", "mine", "history", "updates", "profile"]);
+  const [data, setData] = useState(null);
+  const [error, setError] = useState("");
+  const [category, setCategory] = useState("");
+  const [search, setSearch] = useState("");
+  const isVolunteer = user?.role === "volunteer";
+  const approved = isVolunteer && user.volunteer.status === "Approved";
+
+  const reload = async () => {
+    try {
+      if (approved) setData(await api.cases());
+      // While waiting, look for the desk's decision instead.
+      else setUser((await api.me()).user);
+      return true;
+    } catch (problem) {
+      if ([401, 403].includes(problem.status)) setUser((await api.me().catch(() => ({ user: null }))).user);
+      else setError(errorText(problem));
+      return false;
+    }
+  };
+  usePolling(reload, config.pollSeconds, isVolunteer);
+  const act = async (action) => {
+    setError("");
+    try { await action(); return await reload(); } catch (problem) { setError(problem.status ? problem.message : errorText(problem)); await reload(); return false; }
+  };
+
+  if (user === undefined) return <div className="skeleton h-72" role="status" aria-label="Loading" />;
+  if (!user) {
+    return (
+      <section className="panel mx-auto max-w-2xl space-y-4" lang="en"><h1>For approved volunteers</h1><p>Requests are only shown to volunteers our support desk has approved.</p><div className="flex flex-wrap gap-3"><Link to="/account" className="btn-main">Sign in</Link><Link to="/volunteer" className="btn-quiet">Apply to volunteer</Link></div></section>
+    );
+  }
+  if (!isVolunteer) return <Navigate to="/dashboard" replace />;
+
+  const heading = <div className="flex flex-wrap items-center justify-between gap-3"><h1>Hello, {user.displayName}</h1><button type="button" onClick={signOut} className="btn-quiet">Sign out</button></div>;
+  if (!approved) {
+    const [title, text] = STATUS_TEXT[user.volunteer.status];
+    return (
+      <div className="space-y-6" lang="en">
+        {heading}
+        <section className="glass grid items-end gap-2 px-6 pt-6 sm:grid-cols-[1.6fr_1fr]"><div className="pb-6"><Tag tone="wait">{user.volunteer.status}</Tag><h2 className="mt-2">{title}</h2><p className="mt-2">{text}</p>{user.volunteer.reviewNote ? <p className="mt-3"><strong>From the desk:</strong> {user.volunteer.reviewNote}</p> : null}</div><Guide name="nila" view="half" action="listen" className="mx-auto h-52 w-44" /></section>
+        {user.volunteer.status === "Suspended" ? null : <Documents volunteer={user.volunteer} />}
+        <Updates />
+      </div>
+    );
+  }
+  if (!data) return error ? <Notice>{error}</Notice> : <div className="skeleton h-72" role="status" aria-label="Loading" />;
+
+  const query = search.trim().toLowerCase();
+  const open = data.open.filter((item) => (!category || item.category === category) && (!query || `${item.id} ${item.description} ${item.location}`.toLowerCase().includes(query)));
+
+  return (
+    <div className="space-y-7" lang="en">
+      {heading}
+      <Tabs current={tab} onChange={(next) => go(next)} label="Volunteer dashboard" tabs={[["requests", "Waiting", data.open.length], ["mine", "With me", data.active.reduce((sum, item) => sum + item.unread, 0)], ["history", "History"], ["updates", "Updates", unread], ["profile", "Profile"]]} />
+      <Notice>{error}</Notice>
+      <div key={tab} className="animate-page">
+        {tab === "requests" ? (
+          <section className="space-y-4">
+            <p className="text-lg">{data.active.length} with you, {data.open.length} waiting, {data.resolved.length} resolved</p>
+            {user.volunteer.available ? null : <Notice tone="wait">You are marked as not available, so no new requests are shown. Change this in Profile.</Notice>}
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="label">Search<input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Number, words or area" className="field" /></label>
+              <label className="label">Type of help<select value={category} onChange={(event) => setCategory(event.target.value)} className="field"><option value="">All I can help with</option>{user.volunteer.categories.map((item) => <option key={item}>{item}</option>)}</select></label>
+            </div>
+            {open.map((item) => (
+              <article key={item.id} className={`panel ${item.urgent ? "!border-alert-600" : ""}`}>
+                <Summary item={item} />
+                <div className="mt-4 flex flex-wrap gap-3">
+                  <button type="button" onClick={() => act(() => api.caseAction(item.id, "accept")).then((done) => done && go("mine"))} className="btn-main">Accept</button>
+                  <button type="button" onClick={() => act(() => api.caseAction(item.id, "skip"))} className="btn-quiet">Not for me</button>
+                  {item.needsSecondLook ? null : <button type="button" onClick={() => act(() => api.caseAction(item.id, "second-look"))} className="btn-quiet">Ask for a second look</button>}
+                </div>
+              </article>
+            ))}
+            {open.length ? null : <p className="panel">{data.open.length ? "No requests match your search." : "No one is waiting for the kinds of help you chose."}</p>}
+          </section>
+        ) : null}
+        {tab === "mine" ? <section className="space-y-4">{data.active.map((item) => <ActiveCase key={item.id} item={item} act={act} reload={reload} />)}{data.active.length ? null : <p className="panel">You have no active requests. Accept one from Waiting.</p>}</section> : null}
+        {tab === "history" ? (
+          <div className="space-y-10">
+            <section><h2>Resolved</h2><ul className="mt-3 divide-y divide-plum-200 border-y border-plum-200">{data.resolved.map((item) => <li key={item.id} className="py-3">{item.id}, {item.category}, {formatTime(item.resolvedAt)}{item.feedback ? <span className="block">Feedback: {item.feedback.rating} out of 5{item.feedback.comment ? `. "${item.feedback.comment}"` : ""}</span> : null}</li>)}{data.resolved.length ? null : <li className="py-3 text-ink-soft">Nothing yet.</li>}</ul></section>
+            <section><h2>Passed on</h2><ul className="mt-3 divide-y divide-plum-200 border-y border-plum-200">{data.skipped.map((item) => <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><span>{item.id}, {item.category}</span><button type="button" onClick={() => act(() => api.caseAction(item.id, "skip", { undo: true }))} className="btn-quiet">Show again</button></li>)}{data.skipped.length ? null : <li className="py-3 text-ink-soft">Nothing yet.</li>}</ul></section>
+          </div>
+        ) : null}
+        {tab === "updates" ? <Updates /> : null}
+        {tab === "profile" ? <Profile user={user} /> : null}
+      </div>
+    </div>
+  );
+}
 export default VolunteerDashboard;

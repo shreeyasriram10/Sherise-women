@@ -9,11 +9,15 @@ function write(storage, key, value) {
   } catch { /* nothing to do */ }
 }
 
-export const getVolunteerToken = () => read("localStorage", "sherise.volunteer");
-export const setVolunteerToken = (token) => write("localStorage", "sherise.volunteer", token);
 // The desk key lasts only until the tab is closed.
 export const getDeskKey = () => read("sessionStorage", "sherise.desk");
 export const setDeskKey = (key) => write("sessionStorage", "sherise.desk", key);
+export const getDeskName = () => read("sessionStorage", "sherise.desk-name");
+export const setDeskName = (name) => write("sessionStorage", "sherise.desk-name", name);
+export const isStill = () => read("localStorage", "sherise.still") === "yes";
+export const saveStill = (still) => write("localStorage", "sherise.still", still ? "yes" : "");
+export const isTourSeen = () => read("localStorage", "sherise.tour") === "seen";
+export const saveTourSeen = () => write("localStorage", "sherise.tour", "seen");
 export const getLanguage = () => read("localStorage", "sherise.language");
 export const saveLanguage = (language) => write("localStorage", "sherise.language", language);
 

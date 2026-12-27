@@ -1,4 +1,7 @@
+import { more } from "./more.js";
+
 export default {
+  ...more.ta,
   "nav.home": "முகப்பு", "nav.help": "உதவி பெற", "nav.track": "என் கோரிக்கை", "nav.health": "உடல்நலம் & குரல்", "nav.rights": "உங்கள் உரிமைகள்", "nav.volunteer": "தன்னார்வலர்",
   "exit": "வெளியேறு", "emergency": "112 அழை", "language": "மொழி", "skip": "உள்ளடக்கத்திற்குச் செல்",
 

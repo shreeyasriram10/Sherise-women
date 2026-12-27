@@ -1,4 +1,7 @@
+import { more } from "./more.js";
+
 export default {
+  ...more.te,
   "nav.home": "హోమ్", "nav.help": "సహాయం పొందండి", "nav.track": "నా అభ్యర్థన", "nav.health": "ఆరోగ్యం & వాయిస్", "nav.rights": "మీ హక్కులు", "nav.volunteer": "వాలంటీర్",
   "exit": "బయటకు", "emergency": "112కు కాల్", "language": "భాష", "skip": "విషయానికి వెళ్ళండి",
 

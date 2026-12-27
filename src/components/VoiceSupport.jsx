@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { LANGUAGES, translate, useLanguage } from "../i18n";
 import { setHandoff } from "../lib/session";
 import { detectLanguage, findSignal } from "../lib/signals";
+import { speak, stopSpeaking } from "../lib/speech";
 import Notice from "./Notice";
 
 const Recognition = typeof window === "undefined" ? null : window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -24,23 +25,12 @@ function VoiceSupport() {
 
   useEffect(() => () => {
     recognitionRef.current?.abort();
-    window.speechSynthesis?.cancel();
+    stopSpeaking();
   }, []);
 
   useEffect(() => {
     if (listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
   }, [messages]);
-
-  const speak = (text, replyLanguage) => {
-    const voice = window.speechSynthesis?.getVoices().find((item) => item.lang.toLowerCase().startsWith(replyLanguage));
-    if (!voice) return setError(translate(language, "voice.novoice"));
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.voice = voice;
-    utterance.lang = voice.lang;
-    utterance.rate = 0.95;
-    window.speechSynthesis.speak(utterance);
-  };
 
   const respond = (text) => {
     const said = text.trim();
@@ -50,7 +40,7 @@ function VoiceSupport() {
     const reply = translate(replyLanguage, `voice.r.${signal}`);
     setMessages((current) => [...current, { said, reply, signal, id: current.length }]);
     setError("");
-    if (readAloudRef.current) speak(reply, replyLanguage);
+    if (readAloudRef.current) speak(reply, replyLanguage).then((spoken) => { if (!spoken) setError(translate(language, "voice.novoice")); });
   };
 
   const listen = () => {

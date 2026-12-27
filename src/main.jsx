@@ -7,14 +7,18 @@ import "@fontsource/hind-guntur/400.css";
 import "@fontsource/hind-guntur/600.css";
 import App from "./App";
 import { LanguageProvider } from "./i18n";
+import { AccountProvider } from "./lib/account";
+import { MotionProvider } from "./lib/motion";
 import "./index.css";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <LanguageProvider>
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
+      <MotionProvider>
+        <AccountProvider>
+          <BrowserRouter><App /></BrowserRouter>
+        </AccountProvider>
+      </MotionProvider>
     </LanguageProvider>
   </React.StrictMode>
 );

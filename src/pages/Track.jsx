@@ -5,12 +5,14 @@ import Notice from "../components/Notice";
 import Tag from "../components/Tag";
 import { useLanguage } from "../i18n";
 import { api } from "../lib/api";
+import { useAccount } from "../lib/account";
 import { clearHandoff, peekHandoff } from "../lib/session";
 
-const REFRESH_MS = 15000;
+
 
 function Track() {
   const { t, errorText } = useLanguage();
+  const { config } = useAccount();
   const [input, setInput] = useState("");
   // The code stays in memory. Closing or reloading the page forgets it.
   const [code, setCode] = useState(() => peekHandoff().code ?? "");
@@ -38,9 +40,9 @@ function Track() {
       }
     };
     load();
-    const timer = setInterval(load, REFRESH_MS);
+    const timer = setInterval(load, config.pollSeconds * 1000);
     return () => { active = false; clearInterval(timer); };
-  }, [code]);
+  }, [code, config.pollSeconds]);
 
   const run = async (action) => {
     setActionError("");
@@ -94,7 +96,8 @@ function Track() {
           <Chat
             me="requester" messages={request.messages} closed={closed}
             onSend={async (text) => setRequest(await api.sendAsRequester(code, text))}
-            labels={{ me: t("track.you"), other: t("track.volunteer"), empty: t("track.empty"), write: t("track.write"), send: t("track.send") }}
+            seenAt={request.readByOther}
+            labels={{ me: t("track.you"), other: request.volunteer ? `${request.volunteer.name} (${t(request.volunteer.role)})` : t("track.volunteer"), empty: t("track.empty"), write: t("track.write"), send: t("track.send") }}
           />
         </section>
 

@@ -1,8 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { getLanguage, saveLanguage } from "./lib/session";
-import en from "./locales/en";
-import ta from "./locales/ta";
-import te from "./locales/te";
+import en from "./locales/en.js";
+import ta from "./locales/ta.js";
+import te from "./locales/te.js";
 
 const locales = { en, ta, te };
 export const LANGUAGES = [
@@ -33,7 +33,7 @@ export function LanguageProvider({ children }) {
       setLanguage: (next) => { saveLanguage(next); setLanguage(next); },
       t: (key) => translate(language, key),
       // Messages from the server are in English; the common ones have translations.
-      errorText: (error) => translate(language, error.status === 0 ? "error.offline" : error.status === 404 ? "error.code" : error.message)
+      errorText: (error) => translate(language, error.status === 0 ? "error.offline" : error.message)
     }),
     [language]
   );

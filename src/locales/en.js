@@ -1,4 +1,7 @@
+import { more } from "./more.js";
+
 export default {
+  ...more.en,
   "nav.home": "Home", "nav.help": "Get help", "nav.track": "My request", "nav.health": "Health & voice", "nav.rights": "Your rights", "nav.volunteer": "Volunteer",
   "exit": "Leave quickly", "emergency": "Call 112", "language": "Language", "skip": "Skip to content",
 

@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
-const EMPTY = { volunteers: [], cases: [] };
+import { withCollections } from "./collections.js";
 
 /**
  * JSON-file store. Changes run one at a time and are written to a temporary
@@ -24,7 +24,7 @@ export function createStore(filePath, seedPath) {
   async function load() {
     if (!state) {
       const saved = (await readJson(filePath)) ?? (seedPath ? await readJson(seedPath) : null);
-      state = { ...structuredClone(EMPTY), ...saved };
+      state = withCollections(saved);
     }
     return state;
   }

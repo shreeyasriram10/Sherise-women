@@ -5,11 +5,14 @@ import Notice from "./Notice";
 const formatTime = (value) => new Date(value).toLocaleString([], { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
 /** The conversation between a woman and her volunteer. "me" is whose screen this is. */
-function Chat({ me, messages, onSend, closed = false, labels }) {
-  const { errorText } = useLanguage();
+function Chat({ me, messages, onSend, closed = false, labels, seenAt }) {
+  const { t, errorText } = useLanguage();
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
+
+  const lastMine = messages.findLast?.((message) => message.from === me);
+  const seen = lastMine && seenAt && Date.parse(seenAt) >= Date.parse(lastMine.at);
 
   const submit = async (event) => {
     event.preventDefault();
@@ -31,11 +34,11 @@ function Chat({ me, messages, onSend, closed = false, labels }) {
       {messages.length ? (
         <ol className="space-y-3" aria-live="polite">
           {messages.map((message) => (
-            <li key={message.id} className={`flex ${message.from === me ? "justify-end" : ""}`}>
-              <div className={`max-w-[85%] rounded-xl px-4 py-3 ${message.from === me ? "bg-plum-700 text-white" : "bg-plum-100"}`}>
+            <li key={message.id} className={`flex animate-page ${message.from === me ? "justify-end" : ""}`}>
+              <div className={`max-w-[85%] rounded-2xl px-4 py-3 ${message.from === me ? "bg-plum-700 text-white" : "bg-plum-100"}`}>
                 <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{message.text}</p>
                 <p className={`mt-1 text-sm ${message.from === me ? "text-plum-100" : "text-ink-soft"}`}>
-                  {message.from === me ? labels.me : labels.other}, {formatTime(message.at)}
+                  {message.from === me ? labels.me : labels.other}, {formatTime(message.at)}{seen && message === lastMine ? `, ${t("chat.seen")}` : ""}
                 </p>
               </div>
             </li>

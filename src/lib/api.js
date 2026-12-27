@@ -1,4 +1,4 @@
-import { getDeskKey, getVolunteerToken } from "./session";
+import { getDeskKey, getDeskName } from "./session";
 
 // Same address as the site by default. Set VITE_API_URL at build time if the API is hosted elsewhere.
 const API_BASE = (import.meta.env.VITE_API_URL || "/api").replace(/\/$/, "");
@@ -10,18 +10,24 @@ export class RequestError extends Error {
   }
 }
 
-async function request(method, path, body, headers = {}) {
+async function send(method, path, { body, headers = {}, file } = {}) {
   let response;
   try {
     response = await fetch(API_BASE + path, {
-      method,
-      headers: { ...(body ? { "Content-Type": "application/json" } : {}), ...headers },
-      body: body && JSON.stringify(body)
+      method, credentials: import.meta.env.VITE_API_URL ? "include" : "same-origin",
+      headers: { ...(body ? { "Content-Type": "application/json" } : {}), ...(file ? { "Content-Type": "application/octet-stream" } : {}), ...headers },
+      body: file ?? (body && JSON.stringify(body))
     });
   } catch {
     throw new RequestError("offline", 0);
   }
-
+  return response;
+}
+async function request(method, path, body, headers) {
+  const response = await send(method, path, { body, headers });
+  return read(response);
+}
+async function read(response) {
   const data = await response.json().catch(() => null);
   // A host that serves only the site answers with a web page instead of data.
   if (response.ok && data === null) throw new RequestError("offline", 0);
@@ -29,27 +35,50 @@ async function request(method, path, body, headers = {}) {
   return data;
 }
 
-const asVolunteer = () => ({ Authorization: `Bearer ${getVolunteerToken()}` });
-const asDesk = (key = getDeskKey()) => ({ "X-Desk-Key": key });
-const volunteer = (method, path, body) => request(method, path, body, asVolunteer());
+const get = (path) => request("GET", path);
+const post = (path, body = {}) => request("POST", path, body);
+const deskHeaders = (key = getDeskKey(), name = getDeskName()) => ({ "X-Desk-Key": key, "X-Desk-Name": encodeURIComponent(name) });
 
 export const api = {
-  stats: () => request("GET", "/stats"),
+  config: () => get("/config"),
+  stats: () => get("/stats"),
 
-  createRequest: (payload) => request("POST", "/requests", payload),
-  trackRequest: (code) => request("POST", "/requests/track", { code }),
-  sendAsRequester: (code, text) => request("POST", "/requests/messages", { code, text }),
-  setConsent: (code, escalationConsent) => request("POST", "/requests/consent", { code, escalationConsent }),
-  deleteRequest: (code) => request("POST", "/requests/delete", { code }),
+  me: () => get("/auth/me"),
+  register: (body) => post("/auth/register", body),
+  login: (body) => post("/auth/login", body),
+  logout: () => post("/auth/logout"),
+  reset: (body) => post("/auth/reset", body),
+  updateMe: (body) => request("PATCH", "/auth/me", body),
+  deleteMe: (password) => post("/auth/delete", { password }),
 
-  registerVolunteer: (payload) => request("POST", "/volunteers", payload),
-  me: () => volunteer("GET", "/volunteers/me"),
-  cases: () => volunteer("GET", "/cases"),
-  caseAction: (id, action, body = {}) => volunteer("POST", `/cases/${id}/${action}`, body),
-  saveNotes: (id, notes) => volunteer("PUT", `/cases/${id}/notes`, { notes }),
+  createRequest: (body) => post("/requests", body),
+  trackRequest: (code) => post("/requests/track", { code }),
+  sendAsRequester: (code, text) => post("/requests/messages", { code, text }),
+  setConsent: (code, escalationConsent) => post("/requests/consent", { code, escalationConsent }),
+  deleteRequest: (code) => post("/requests/delete", { code }),
 
-  deskVolunteers: (key) => request("GET", "/desk/volunteers", undefined, asDesk(key)),
-  deskCases: (key) => request("GET", "/desk/cases", undefined, asDesk(key)),
-  reviewVolunteer: (id, status) => request("POST", `/desk/volunteers/${id}/review`, { status }, asDesk()),
-  deskAction: (id, body) => request("POST", `/desk/cases/${id}/action`, body, asDesk())
+  myRequests: () => get("/me/requests"),
+  createMyRequest: (body) => post("/me/requests", body),
+  myRequestAction: (id, action, body) => post(`/me/requests/${id}/${action}`, body),
+
+  applyVolunteer: (body) => post("/volunteers", body),
+  uploadDocument: async (kind, file) => read(await send("POST", `/volunteers/documents/${kind}`, { file })),
+  cases: () => get("/cases"),
+  caseAction: (id, action, body) => post(`/cases/${id}/${action}`, body),
+  saveNotes: (id, body) => request("PUT", `/cases/${id}/notes`, body),
+
+  notifications: () => get("/notifications"),
+  markRead: (id) => post("/notifications/read", id ? { id } : {}),
+  safety: () => get("/safety"),
+  saveContact: (body) => request("PUT", "/safety/contact", body),
+  startCheckin: (body) => post("/safety/checkin", body),
+  endCheckin: () => post("/safety/checkin/safe"),
+
+  desk: (key, name) => request("GET", "/desk", undefined, deskHeaders(key, name)),
+  deskPost: (path, body = {}) => request("POST", `/desk/${path}`, body, deskHeaders()),
+  deskDocument: async (id) => {
+    const response = await send("GET", `/desk/documents/${id}`, { headers: deskHeaders() });
+    if (!response.ok) return read(response);
+    return response.blob();
+  }
 };

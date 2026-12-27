@@ -5,7 +5,7 @@ import ta from "../../src/locales/ta.js";
 import te from "../../src/locales/te.js";
 import { CATEGORIES as formCategories } from "../../src/lib/categories.js";
 import { findSignal } from "../../src/lib/signals.js";
-import { CATEGORIES } from "../app.js";
+import { CATEGORIES } from "../catalog.js";
 
 test("Tamil and Telugu cover every English text and every category", () => {
   for (const [name, locale] of [["ta", ta], ["te", te]]) {
