@@ -12,6 +12,9 @@ import Volunteer from "./pages/Volunteer";
 import VolunteerDashboard from "./pages/VolunteerDashboard";
 import { useLanguage } from "./i18n";
 
+// Set VITE_LIVE=true only when approved volunteers are really answering requests.
+const LIVE = import.meta.env.VITE_LIVE === "true";
+
 function App() {
   const { pathname, hash } = useLocation();
   const { t } = useLanguage();
@@ -23,6 +26,7 @@ function App() {
     <div className="flex min-h-screen flex-col">
       <a href="#content" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3">{t("skip")}</a>
       <Header />
+      {LIVE ? null : <p className="border-b border-amber-200 bg-amber-50 px-4 py-3 text-center font-semibold text-amber-800">{t("demo")}</p>}
       <main id="content" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
         <Routes>
           <Route path="/" element={<Home />} />

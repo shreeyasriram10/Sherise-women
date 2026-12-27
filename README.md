@@ -42,6 +42,12 @@ The simplest way is one Node host for everything: build with `npm install && npm
 | `STORE_PATH` | A file on a **persistent disk**. On most free hosts the default file is lost at each restart |
 | `TRUST_PROXY=1` | When the host puts one proxy in front, so rate limits apply per visitor |
 
+### Vercel
+
+`vercel.json` and `api/index.js` run the site and API in one project. It needs a **private** Vercel Blob store connected to the project, and `DESK_KEY`. Rate limits are counted per running copy of the server, so they are looser there.
+
+Every page shows a "demo website" notice until you build with `VITE_LIVE=true`. Set that only when approved volunteers are really answering.
+
 For a site on Netlify with the API elsewhere, see `.env.example`.
 
 ## How privacy works
@@ -56,8 +62,8 @@ For a site on Netlify with the API elsewhere, see `.env.example`.
 
 This is a working prototype, not yet a service to rely on in an emergency.
 
-- **Requests are not encrypted in the data file**, and whoever runs the server can read them.
-- The data is one JSON file. Move to a database before many people use it.
+- **Requests are not separately encrypted in the data file**, and whoever runs the server can read them.
+- The data is one JSON document. Move to a database before many people use it.
 - All desk staff share one key, so the app cannot tell who took an action.
 - Assigning a case to "Police" or "Legal Aid" records it here. It does **not** contact them.
 - Tamil and Telugu text needs review by fluent speakers, and the health and legal pages by professionals. Those two pages are in English only.

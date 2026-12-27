@@ -2,6 +2,8 @@ export default {
   "nav.home": "Home", "nav.help": "Get help", "nav.track": "My request", "nav.health": "Health & voice", "nav.rights": "Your rights", "nav.volunteer": "Volunteer",
   "exit": "Leave quickly", "emergency": "Call 112", "language": "Language", "skip": "Skip to content",
 
+  "demo": "Demo website. Nobody is watching for requests here yet. For real help, call 181, or 112 in danger.",
+
   "line.emergency": "Emergency: police, ambulance, fire", "line.women": "Women Helpline, 24 hours", "line.ncw": "National Commission for Women, 24 hours", "line.legal": "Free legal aid (NALSA)", "line.mind": "Tele-MANAS mental health support, 24 hours",
 
   "home.title": "Ask for help without giving your name.",
