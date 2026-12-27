@@ -5,6 +5,7 @@ import Banner from "../components/Banner";
 import Icon, { CATEGORY_LOOK } from "../components/Icon";
 import Notice from "../components/Notice";
 import { useLanguage } from "../i18n";
+import { useCompanionForm } from "../companion/forms";
 import { api } from "../lib/api";
 import { useAccount } from "../lib/account";
 import { CATEGORIES, CONTACT_WAYS } from "../lib/categories";
@@ -34,6 +35,15 @@ function GetHelp() {
 
   const set = (name) => (event) =>
     setForm((current) => ({ ...current, [name]: event.target.type === "checkbox" ? event.target.checked : event.target.value }));
+
+  useCompanionForm("asking for help", {
+    enabled: !code, values: form, byHand: ["Sharing with authorities, which only she may switch on", "Pressing send"],
+    fields: {
+      category: { kind: "choice", options: CATEGORIES, required: true }, description: { kind: "text", min: 5, max: 2000, required: true }, location: { kind: "text", max: 80 }, urgent: { kind: "yesno" },
+      ...(member ? { contactWays: { kind: "many", options: CONTACT_WAYS, always: ["chat"] }, anonymous: { kind: "yesno" } } : {})
+    },
+    set: (answers) => setForm((current) => ({ ...current, ...answers, source: "Voice" }))
+  });
 
   const submit = async (event) => {
     event.preventDefault();
@@ -92,7 +102,7 @@ function GetHelp() {
       {user ? null : <p className="mt-5">{t("help.noAccount")} <Link to="/account" className="link">{t("help.signin")}</Link></p>}
 
       <form onSubmit={submit} className="panel mt-7 space-y-7 !px-4 sm:!px-7" autoComplete="off" noValidate>
-        <fieldset>
+        <fieldset data-field="category">
           <legend className="label">{t("help.type")}</legend>
           <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
             {CATEGORIES.map((item) => (
@@ -108,17 +118,17 @@ function GetHelp() {
         <div>
           <label className="label" htmlFor="description">{t("help.what")}</label>
           <p id="what-hint" className="hint">{t("help.whatHint")}</p>
-          <VoiceInput as="textarea" id="description" aria-describedby="what-hint" value={form.description} onChange={set("description")} rows={6} maxLength={2000} className="field" />
+          <VoiceInput as="textarea" id="description" name="description" aria-describedby="what-hint" value={form.description} onChange={set("description")} rows={6} maxLength={2000} className="field" />
         </div>
 
         <div>
           <label className="label" htmlFor="location">{t("help.where")}</label>
           <p id="where-hint" className="hint">{t("help.whereHint")}</p>
-          <VoiceInput id="location" aria-describedby="where-hint" value={form.location} onChange={set("location")} maxLength={80} className="field" />
+          <VoiceInput id="location" name="location" aria-describedby="where-hint" value={form.location} onChange={set("location")} maxLength={80} className="field" />
         </div>
 
         {member ? (
-          <fieldset>
+          <fieldset data-field="contactWays">
             <legend className="label">{t("help.contact")}</legend>
             <p className="hint">{t("help.contactHint")}</p>
             <div className="mt-2 flex flex-wrap gap-x-6 gap-y-1">
@@ -137,7 +147,7 @@ function GetHelp() {
           {[...(member ? ["anonymous"] : []), "urgent", "consent"].map((name) => {
             const field = name === "consent" ? "escalationConsent" : name;
             return (
-              <label key={name} className="flex cursor-pointer items-start gap-3">
+              <label key={name} data-field={field} className="flex cursor-pointer items-start gap-3">
                 <input type="checkbox" checked={form[field]} onChange={set(field)} className="mt-0.5 h-6 w-6 shrink-0 accent-plum-700" />
                 <span>
                   <span className="label">{t(`help.${name}`)}</span>
@@ -149,7 +159,7 @@ function GetHelp() {
         </div>
 
         <Notice>{error}</Notice>
-        <button type="submit" disabled={sending} className="btn-main w-full text-lg sm:w-auto sm:!px-8">{sending ? t("help.sending") : t("help.send")}</button>
+        <button type="submit" data-companion-send disabled={sending} className="btn-main w-full text-lg sm:w-auto sm:!px-8">{sending ? t("help.sending") : t("help.send")}</button>
       </form>
     </div>
   );

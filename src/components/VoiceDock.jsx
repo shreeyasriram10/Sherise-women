@@ -5,6 +5,8 @@ import { understand } from "../lib/commands";
 import { setHandoff } from "../lib/session";
 import { canListen, listen } from "../lib/speech";
 import { useVoice } from "../lib/voice";
+import { useCompanion } from "../companion/CompanionContext";
+import { companionText } from "../companion/text";
 import Icon from "./Icon";
 
 const QUICK = [["/get-help", "nav.help", "hand", "bg-[#b4235a]"], ["/my-request", "nav.track", "mail", "bg-[#1f5fa8]"], ["/safety", "nav.safety", "shield", "bg-[#2b6e3f]"], ["/health", "tile.health", "heart", "bg-[#4a3fa3]"]];
@@ -79,7 +81,9 @@ function SpeakPanel({ onClose }) {
 
 /** Always at hand: hear this page, or say what you need. */
 function VoiceDock({ hidden }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const companion = useCompanion();
+  const talking = companion.view !== "closed";
   const { on, noVoice, start, stop, pageChanged } = useVoice();
   const { pathname, search } = useLocation();
   const [speaking, setSpeaking] = useState(false);
@@ -99,8 +103,8 @@ function VoiceDock({ hidden }) {
         {noVoice ? <p role="status" className="mx-auto max-w-md px-3 py-2 text-sm font-semibold text-amber-800">{t("listen.novoice")}</p> : null}
         <div className="flex gap-1.5">
           <NavLink to="/" className={`${item} text-plum-800 hover:bg-plum-100 sm:hidden`}><Icon name="home" className="h-7 w-7" />{t("nav.home")}</NavLink>
-          <button type="button" onClick={on ? stop : start} aria-pressed={on} className={`${item} text-white ${on ? "bg-alert-600" : "bg-[#0b6b73] hover:bg-[#084f55]"}`}><Icon name={on ? "stop" : "speaker"} className="h-7 w-7" />{on ? t("listen.stop") : t("listen.page")}</button>
-          <button type="button" onClick={() => setSpeaking(!speaking)} aria-expanded={speaking} className={`${item} bg-[#4a3fa3] text-white hover:bg-[#372e80]`}><Icon name="mic" className="h-7 w-7" />{t("voice.speak")}</button>
+          <button type="button" onClick={on ? stop : () => { companion.end(); start(); }} aria-pressed={on} className={`${item} text-white ${on ? "bg-alert-600" : "bg-[#0b6b73] hover:bg-[#084f55]"}`}><Icon name={on ? "stop" : "speaker"} className="h-7 w-7" />{on ? t("listen.stop") : t("listen.page")}</button>
+          <button type="button" onClick={() => { if (!companion.available) setSpeaking(!speaking); else if (talking) companion.setView(companion.view === "full" ? "small" : "full"); else companion.open(); }} aria-expanded={speaking || talking} className={`${item} bg-[#4a3fa3] text-white hover:bg-[#372e80]`}><Icon name="mic" className="h-7 w-7" />{companion.available ? companionText(language)("open") : t("voice.speak")}</button>
           <NavLink to="/get-help" className={`${item} bg-[#b4235a] text-white sm:hidden`}><Icon name="hand" className="h-7 w-7" />{t("nav.help")}</NavLink>
         </div>
       </div>

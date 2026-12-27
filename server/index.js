@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express from "express";
 import { createApp } from "./app.js";
+import { companionSettings } from "./companion.js";
 import { chooseStorage } from "./setup.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -19,6 +20,7 @@ const app = createApp({
   store, documents, pollSeconds,
   deskKey: process.env.DESK_KEY || generatedKey,
   demoPassword: process.env.DEMO_PASSWORD,
+  ai: companionSettings(),
   allowedOrigin: process.env.ALLOWED_ORIGIN
 });
 

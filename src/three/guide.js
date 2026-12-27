@@ -189,11 +189,11 @@ function buildHead(look) {
   mouth.add(inside, teeth, lips);
   head.add(mouth);
   let drawn = "";
-  const setMouth = (smile, open) => {
-    const key = `${smile.toFixed(2)}/${open.toFixed(2)}`;
+  const setMouth = (smile, open, round = 0) => {
+    const key = `${smile.toFixed(2)}/${open.toFixed(2)}/${round.toFixed(2)}`;
     if (key === drawn) return;
     drawn = key;
-    const width = 0.115 + 0.03 * smile;
+    const width = 0.115 + 0.03 * smile - 0.05 * round;
     const lift = 0.042 * smile;
     const bend = (x) => -0.35 * x * x; // follows the curve of the face
     const at = (k, y) => { const x = (k * 2 - 1) * width; return [x, y, bend(x)]; };
@@ -309,7 +309,7 @@ function buildPerson(name) {
 
 /* ---------- Movements. Each returns where the joints should be at time t. ---------- */
 
-const rest = () => ({ l: [0, -0.13, 0.12, 0.1], r: [0, 0.13, 0.12, -0.1], chest: [0, 0, 0], head: [0, 0, 0], y: 0, curl: [0.35, 0.35], wrist: [0, 0], smile: 0.75, open: 0, brow: 0, legs: 0 });
+const rest = () => ({ l: [0, -0.13, 0.12, 0.1], r: [0, 0.13, 0.12, -0.1], chest: [0, 0, 0], head: [0, 0, 0], y: 0, curl: [0.35, 0.35], wrist: [0, 0], smile: 0.75, open: 0, round: 0, brow: 0, legs: 0, eyes: [0, 0] });
 // Arms are [forward, outward, elbow forward, elbow sideways]; "l" is on the left of the screen.
 const ACTIONS = {
   idle: (p, t) => { p.chest[1] = Math.sin(t * 0.55) * 0.05; p.head[2] = Math.sin(t * 0.6) * 0.035; },
@@ -325,12 +325,23 @@ const ACTIONS = {
   },
   listen: (p, t) => { p.l = [-0.5, 0.1, -1.95, 0.5]; p.head = [0.1 + Math.max(0, Math.sin(t * 2)) * 0.06, 0.05, 0.13]; p.curl[0] = 0.5; p.smile = 0.45; p.brow = 0.35; },
   care: (p, t) => { p.l = [-0.55, 0.28, -1.75, 0.75]; p.r = [-0.6, -0.24, -1.7, -0.8]; p.head = [0.12, 0, 0.1 + Math.sin(t) * 0.02]; p.curl = [0.2, 0.2]; p.smile = 0.35; p.brow = -0.45; },
+  // Quieter movements for a real conversation.
+  attend: (p, t) => { p.head = [0.07 + Math.max(0, Math.sin(t * 1.3) - 0.55) * 0.16, Math.sin(t * 0.4) * 0.04, 0.09]; p.chest[0] = 0.04; p.smile = 0.5; p.brow = 0.3; p.l = [-0.12, -0.16, -0.5, 0.35]; p.r = [-0.12, 0.16, -0.5, -0.35]; },
+  think: (p, t) => { p.head = [-0.05, 0.14, 0.1 + Math.sin(t * 0.8) * 0.03]; p.eyes = [0.55 + Math.sin(t * 0.7) * 0.12, 0.45]; p.smile = 0.3; p.brow = 0.35; p.l = [-0.55, 0.12, -1.9, 0.62]; p.curl[0] = 0.8; },
+  converse: (p, t) => {
+    const beat = Math.sin(t * 1.9) * Math.sin(t * 0.83);
+    p.l = [-0.26 + beat * 0.12, -0.18, -0.95 - Math.max(0, beat) * 0.35, -0.12]; p.r = [-0.22 - beat * 0.1, 0.18, -0.85 + Math.min(0, beat) * 0.4, 0.12];
+    p.curl = [0.2, 0.2]; p.head = [Math.sin(t * 1.7) * 0.035, Math.sin(t * 0.6) * 0.06, Math.sin(t * 0.9) * 0.045]; p.smile = 0.6; p.brow = 0.2 + beat * 0.15;
+  },
+  unsure: (p, t) => { p.head = [0.03, -0.08, -0.17 + Math.sin(t) * 0.02]; p.smile = 0.35; p.brow = 0.75; p.l = [-0.2, -0.3, -0.9, -0.3]; p.r = [-0.2, 0.3, -0.9, 0.3]; p.curl = [0.1, 0.1]; },
+  glad: (p, t) => { p.head = [Math.sin(t * 5) * 0.07, 0, 0.05]; p.smile = 1; p.open = 0.22; p.brow = 0.55; p.l = [-0.5, 0.2, -1.8, 0.7]; p.r = [-0.5, -0.2, -1.8, -0.7]; p.curl = [0.2, 0.2]; },
+  comfort: (p, t) => { p.head = [0.09 + Math.sin(t * 0.8) * 0.02, 0, 0.12]; p.smile = 0.3; p.brow = -0.4; p.l = [-0.5, 0.24, -1.7, 0.75]; p.curl[0] = 0.25; },
   celebrate: (p, t) => {
     const beat = Math.abs(Math.sin(t * 4.4)); p.l = [0, -2.65 + beat * 0.2, 0, -0.2]; p.r = [0, 2.65 - beat * 0.2, 0, 0.2]; p.y = beat * 0.15; p.curl = [0, 0]; p.smile = 1; p.open = 0.95; p.brow = 0.8; p.head[2] = Math.sin(t * 4.4) * 0.07;
   },
   walk: (p, t) => { const swing = Math.sin(t * 7.5); p.legs = swing * 0.42; p.l = [swing * 0.4, -0.13, -0.35, 0]; p.r = [-swing * 0.4, 0.13, -0.35, 0]; p.y = Math.abs(Math.cos(t * 7.5)) * 0.035; p.chest[1] = swing * 0.06; p.smile = 0.9; }
 };
-const ONCE = { wave: 2.8, celebrate: 2.6 };
+const ONCE = { wave: 2.8, celebrate: 2.6, glad: 1.9 };
 
 export function createGuide(canvas, { name = "asha", view = "full", still = false } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power", preserveDrawingBuffer: still });
@@ -369,7 +380,7 @@ export function createGuide(canvas, { name = "asha", view = "full", still = fals
 
   const pose = rest();
   const gaze = { x: 0, y: 0, tx: 0, ty: 0 };
-  let action = "idle", since = 0, time = 0, blinkAt = 1.6, entering = 0, enterFrom = 0, talking = false;
+  let action = "idle", since = 0, time = 0, blinkAt = 1.6, entering = 0, enterFrom = 0, talking = false, lips = null;
 
   function step(dt) {
     time += dt;
@@ -386,9 +397,15 @@ export function createGuide(canvas, { name = "asha", view = "full", still = fals
     } else ACTIONS[action](target, since);
     if (talking && action !== "explain") target.open = Math.max(target.open, 0.16 + 0.24 * Math.abs(Math.sin(time * 9) * Math.sin(time * 3.7)));
 
+    // While real sound plays, the mouth follows it and nothing else.
+    const shape = lips?.();
+    if (shape) { target.open = shape.open; target.round = shape.round; target.smile *= 0.75; }
+
     for (const key of ["l", "r", "chest", "head"]) for (let i = 0; i < pose[key].length; i += 1) pose[key][i] = damp(pose[key][i], target[key][i], action === "wave" && key === "l" ? 13 : 8, dt);
     for (const key of ["y", "smile", "brow", "legs"]) pose[key] = damp(pose[key], target[key], 12, dt);
-    pose.open = damp(pose.open, target.open, 20, dt);
+    pose.open = damp(pose.open, target.open, shape ? 34 : 20, dt);
+    pose.round = damp(pose.round, target.round, 24, dt);
+    for (let i = 0; i < 2; i += 1) pose.eyes[i] = damp(pose.eyes[i], target.eyes[i], 6, dt);
 
     const breath = Math.sin(time * 1.7);
     person.hips.position.y = 1.3 + pose.y;
@@ -417,12 +434,12 @@ export function createGuide(canvas, { name = "asha", view = "full", still = fals
     const squint = 0.1 + pose.smile * 0.1;
     for (const eye of person.eyes) {
       eye.lid.rotation.x = -0.92 + squint + blink * (1.25 - squint);
-      eye.iris.position.x = gaze.x * 0.024;
-      eye.iris.position.y = gaze.y * 0.016 - 0.004;
+      eye.iris.position.x = (gaze.x + pose.eyes[0]) * 0.024;
+      eye.iris.position.y = (gaze.y + pose.eyes[1]) * 0.016 - 0.004;
       eye.brow.position.y = 0.165 + pose.brow * 0.028;
       eye.brow.rotation.z = pose.brow < 0 ? eye.side * pose.brow * 0.42 : 0;
     }
-    person.setMouth(pose.smile, pose.open);
+    person.setMouth(pose.smile, pose.open, pose.round);
     shadow.position.x = person.root.position.x;
     shadow.scale.setScalar(1 - pose.y * 1.4);
   }
@@ -446,6 +463,9 @@ export function createGuide(canvas, { name = "asha", view = "full", still = fals
     act,
     enter: (from = -3.4) => { entering = 1.7; enterFrom = from; person.root.position.x = from; },
     talk: (value) => { talking = value; },
+    // A function giving { open, round } from the sound now playing, or null when silent.
+    lipsFrom: (read) => { lips = read; },
+    mouth: () => pose.open,
     look: (x, y) => { gaze.tx = THREE.MathUtils.clamp(x, -1, 1); gaze.ty = THREE.MathUtils.clamp(y, -1, 1); },
     start: () => { if (!running) { running = true; last = performance.now(); frame = requestAnimationFrame(loop); } },
     stop: () => { running = false; cancelAnimationFrame(frame); },

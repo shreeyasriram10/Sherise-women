@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useLanguage } from "../i18n";
+import { useCompanionForm } from "../companion/forms";
 import Notice from "./Notice";
 import VoiceInput from "./VoiceInput";
 import ListenButton from "./ListenButton";
@@ -7,11 +8,13 @@ import ListenButton from "./ListenButton";
 const formatTime = (value) => new Date(value).toLocaleString([], { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
 /** The conversation between a woman and her volunteer. "me" is whose screen this is. */
-function Chat({ me, messages, onSend, closed = false, labels, seenAt }) {
+function Chat({ me, messages, onSend, closed = false, labels, seenAt, assist = true }) {
   const { t, errorText } = useLanguage();
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
+
+  useCompanionForm("a message", { enabled: assist && !closed, values: { message: draft }, fields: { message: { kind: "text", max: 1000, required: true } }, byHand: ["Pressing send"], set: ({ message }) => setDraft(message) });
 
   const lastMine = messages.findLast?.((message) => message.from === me);
   const seen = lastMine && seenAt && Date.parse(seenAt) >= Date.parse(lastMine.at);
@@ -52,10 +55,10 @@ function Chat({ me, messages, onSend, closed = false, labels, seenAt }) {
         <form onSubmit={submit} className="space-y-3">
           <label className="label">
             {labels.write}
-            <VoiceInput as="textarea" value={draft} onChange={(event) => setDraft(event.target.value)} rows={3} maxLength={1000} className="field" />
+            <VoiceInput as="textarea" name="message" value={draft} onChange={(event) => setDraft(event.target.value)} rows={3} maxLength={1000} className="field" />
           </label>
           <Notice>{error}</Notice>
-          <button type="submit" disabled={sending || !draft.trim()} className="btn-main">{labels.send}</button>
+          <button type="submit" data-companion-send disabled={sending || !draft.trim()} className="btn-main">{labels.send}</button>
         </form>
       )}
     </div>

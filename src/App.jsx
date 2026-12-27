@@ -3,8 +3,10 @@ import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Footer from "./components/Footer";
 import Header from "./components/Header";
 import TourInvite from "./components/TourInvite";
+import Companion from "./companion/Companion";
 import VoiceDock from "./components/VoiceDock";
 import { useLanguage } from "./i18n";
+import { useCompanion } from "./companion/CompanionContext";
 import { useVoice } from "./lib/voice";
 import GetHelp from "./pages/GetHelp";
 import Health from "./pages/Health";
@@ -30,9 +32,10 @@ function App() {
   const { pathname, hash } = useLocation();
   const { t } = useLanguage();
   const voice = useVoice();
+  const companion = useCompanion();
   // false, or how the tour starts: "read" when she already has pages read to her.
   const [touring, setTouring] = useState(false);
-  const startTour = () => { setTouring(voice.on ? "read" : "quiet"); voice.stop(); };
+  const startTour = () => { setTouring(voice.on ? "read" : "quiet"); voice.stop(); companion.close(); };
 
   // A link to one part of a page (/health#period) scrolls itself.
   useEffect(() => { if (!hash) window.scrollTo(0, 0); }, [pathname]);
@@ -64,7 +67,8 @@ function App() {
         </Suspense>
       </main>
       <Footer onTour={startTour} />
-      {touring ? <Suspense fallback={null}><Tour aloud={touring === "read"} onClose={() => setTouring(false)} /></Suspense> : pathname === "/" ? <TourInvite onStart={startTour} /> : null}
+      {touring ? <Suspense fallback={null}><Tour aloud={touring === "read"} onClose={() => setTouring(false)} /></Suspense> : pathname === "/" && companion.view === "closed" ? <TourInvite onStart={startTour} /> : null}
+      {touring ? null : <Companion />}
       <VoiceDock hidden={Boolean(touring)} />
     </div>
   );

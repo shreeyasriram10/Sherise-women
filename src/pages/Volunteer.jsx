@@ -4,6 +4,7 @@ import Guide from "../components/Guide";
 import Notice from "../components/Notice";
 import { useLanguage } from "../i18n";
 import { useAccount } from "../lib/account";
+import { useCompanionForm } from "../companion/forms";
 import { api } from "../lib/api";
 import { CATEGORIES, LICENSED_ROLES, VOLUNTEER_ROLES } from "../lib/categories";
 import { RecoveryCode } from "./Account";
@@ -24,6 +25,18 @@ function Volunteer() {
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
   const [result, setResult] = useState(null);
+
+  const text = (max, min, required = true) => ({ kind: "text", max, min, required });
+  useCompanionForm("becoming a volunteer", {
+    enabled: !result && !user, values: form, byHand: ["Mobile number", "Email", "Username", "Password", "The volunteer promise", "Pressing send"],
+    fields: {
+      displayName: text(60, 2), location: text(80, 2), languages: text(120, 2), availability: text(120, 2), role: { kind: "choice", options: VOLUNTEER_ROLES, required: true }, categories: { kind: "many", options: CATEGORIES, required: true },
+      experience: text(1000, 20), qualifications: text(300, 0, LICENSED_ROLES.includes(form.role)), organization: text(120, 0, false), intro: text(300, 10)
+    },
+    set: (answers) => { setForm((current) => ({ ...current, ...answers })); setStep(Object.keys(answers).some((name) => ["displayName", "location", "languages", "availability"].includes(name)) ? 0 : 1); },
+    // Back to the first thing only she can fill in.
+    show: () => setStep(form.phone && form.email ? 2 : 0)
+  });
 
   if (result) {
     return (
@@ -89,7 +102,7 @@ function Volunteer() {
             <>
               <label className="label">{t("Kind of volunteer")}<select name="role" value={form.role} onChange={set} className="field">{VOLUNTEER_ROLES.map((role) => <option key={role} value={role}>{t(role)}</option>)}</select></label>
               {LICENSED_ROLES.includes(form.role) ? <Notice tone="wait">{t(`Members will see "General volunteer" until our desk has checked your qualification. You can upload proof after applying.`)}</Notice> : null}
-              <fieldset>
+              <fieldset data-field="categories">
                 <legend className="label">{t("What can you help with?")}</legend>
                 <p className="hint">{t("You will only see these kinds of request.")}</p>
                 <div className="mt-2 grid gap-x-4 sm:grid-cols-2">
@@ -112,7 +125,7 @@ function Volunteer() {
           <Notice>{error}</Notice>
           <div className="flex flex-wrap gap-3">
             {step ? <button type="button" onClick={() => { setError(""); setStep(step - 1); }} className="btn-quiet">{t("Back")}</button> : null}
-            <button type="submit" disabled={sending} className="btn-main">{step < 2 ? t("Next") : sending ? t("Sending…") : t("Send application")}</button>
+            <button type="submit" data-companion-send disabled={sending} className="btn-main">{step < 2 ? t("Next") : sending ? t("Sending…") : t("Send application")}</button>
           </div>
         </div>
       </form>

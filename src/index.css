@@ -34,6 +34,7 @@
   .mic-on { @apply animate-pulse bg-alert-600 hover:bg-alert-700; }
   .ribbon { height: 8px; background: linear-gradient(90deg, #b4235a 0 14.3%, #d9772b 0 28.6%, #f7b32b 0 42.9%, #2b7d4b 0 57.1%, #0b8a94 0 71.4%, #4a3fa3 0 85.7%, #8a4076 0); }
   .speaking { @apply rounded-lg !text-ink outline outline-4 outline-offset-4 outline-marigold-500; background-color: #ffe9b8 !important; }
+  .pointed { @apply rounded-2xl outline outline-4 outline-offset-4 outline-marigold-500 transition; }
   .skeleton { @apply animate-shimmer rounded-2xl bg-[linear-gradient(90deg,#f7e8f2,#fff,#f7e8f2)] bg-[length:200%_100%]; }
   .reveal { @apply translate-y-6 opacity-0 transition duration-700 ease-out; }
   .reveal.shown { @apply translate-y-0 opacity-100; }

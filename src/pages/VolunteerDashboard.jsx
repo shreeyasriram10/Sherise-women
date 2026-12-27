@@ -37,7 +37,7 @@ function Summary({ item }) {
 
 const localInput = (value) => { if (!value) return ""; const date = new Date(value); return new Date(date - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
 
-function ActiveCase({ item, act, reload }) {
+function ActiveCase({ item, act, reload, alone }) {
   const { t } = useLanguage();
   const [notes, setNotes] = useState(item.notes);
   const [followUp, setFollowUp] = useState(localInput(item.followUpAt));
@@ -51,7 +51,7 @@ function ActiveCase({ item, act, reload }) {
       <Summary item={item} />
       <div className="mt-6 grid gap-8 border-t border-plum-200 pt-6 lg:grid-cols-[1.4fr_1fr]">
         <div onFocus={markRead} onPointerEnter={markRead}>
-          <Chat me="volunteer" messages={item.messages} seenAt={item.readByOther} onSend={async (text) => { await api.caseAction(item.id, "messages", { text }); await reload(); }}
+          <Chat me="volunteer" assist={alone} messages={item.messages} seenAt={item.readByOther} onSend={async (text) => { await api.caseAction(item.id, "messages", { text }); await reload(); }}
             labels={{ me: t("You"), other: item.memberName || t("Requester"), empty: t("Start by asking if she is safe right now, and if it is safe to write to her here."), write: t("Write to her"), send: t("Send") }} />
         </div>
         <div className="space-y-7">
@@ -228,7 +228,7 @@ function VolunteerDashboard() {
             {open.length ? null : <p className="panel">{data.open.length ? t("No requests match your search.") : t("No one is waiting for the kinds of help you chose.")}</p>}
           </section>
         ) : null}
-        {tab === "mine" ? <section className="space-y-4">{data.active.map((item) => <ActiveCase key={item.id} item={item} act={act} reload={reload} />)}{data.active.length ? null : <p className="panel">{t("You have no active requests. Accept one from Waiting.")}</p>}</section> : null}
+        {tab === "mine" ? <section className="space-y-4">{data.active.map((item) => <ActiveCase key={item.id} item={item} alone={data.active.length === 1} act={act} reload={reload} />)}{data.active.length ? null : <p className="panel">{t("You have no active requests. Accept one from Waiting.")}</p>}</section> : null}
         {tab === "history" ? (
           <div className="space-y-10">
             <section><h2>{t("Resolved")}</h2><ul className="mt-3 divide-y divide-plum-200 border-y border-plum-200">{data.resolved.map((item) => <li key={item.id} className="py-3">{item.id}, {t(item.category)}, {formatTime(item.resolvedAt)}{item.feedback ? <span className="block">{t("Feedback:")} {item.feedback.rating} {t("out of 5")}{item.feedback.comment ? `. "${item.feedback.comment}"` : ""}</span> : null}</li>)}{data.resolved.length ? null : <li className="py-3 text-ink-soft">{t("Nothing yet.")}</li>}</ul></section>

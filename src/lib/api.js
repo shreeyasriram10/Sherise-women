@@ -75,6 +75,9 @@ export const api = {
   startCheckin: (body) => post("/safety/checkin", body),
   endCheckin: () => post("/safety/checkin/safe"),
 
+  companionSession: (body) => post("/companion/session", body),
+  companionTurn: (body) => post("/companion/turn", body),
+
   desk: (key, name) => request("GET", "/desk", undefined, deskHeaders(key, name)),
   deskPost: (path, body = {}) => request("POST", `/desk/${path}`, body, deskHeaders()),
   deskDocument: async (id) => {

@@ -35,7 +35,8 @@ function VoiceSupport() {
   const respond = (text) => {
     const said = text.trim();
     if (!said) return;
-    const replyLanguage = detectLanguage(said, language);
+    const heard = detectLanguage(said, language);
+    const replyLanguage = heard === "hi" ? "en" : heard; // these prepared replies have no Hindi
     const signal = findSignal(said);
     const reply = translate(replyLanguage, `voice.r.${signal}`);
     setMessages((current) => [...current, { said, reply, signal, id: current.length }]);

@@ -19,6 +19,24 @@ There are two kinds of account, Member and Volunteer. The support desk is a sepa
 
 There is also a 12-step guided tour with four original 3D guides, a resource library, a safety centre, voice help, health guides, a legal rights page and free helplines. Pages already visited keep working offline.
 
+## Asha, the talking companion
+
+Asha, the 3D guide, can hold a spoken conversation, open pages, and write a draft into the Get Help, Volunteer and message forms. **It is off by default** because every conversation is paid for and is handled by an outside AI provider.
+
+| Setting | Meaning |
+| --- | --- |
+| `COMPANION_AI=on` | Switches it on. Without it, the original voice commands are used |
+| `AI_GATEWAY_API_KEY` | Vercel AI Gateway key. Not needed on Vercel, where the project's own identity is used |
+| `COMPANION_DAILY_LIMIT` | Conversations and written turns a day, per running server (300). Also set a budget in AI Gateway: that is the real cap on spending |
+| `COMPANION_MODE=turns` | Uses browser speech and a text model instead of live voice |
+| `COMPANION_MODEL`, `COMPANION_TEXT_MODEL`, `COMPANION_VOICE` | Defaults: `google/gemini-3.8-live`, `google/gemini-3.8-flash`, `Sulafat` |
+
+How it works: the server asks AI Gateway for a token that opens one session; the browser then talks to the gateway directly over a WebSocket. The owner's key never reaches the browser. If live voice fails it falls back to browser speech with a text model, and then to the ordinary buttons.
+
+What Asha can do is the short list in `server/companion.js`: open a page, show emergency numbers, read, fill and review a form, read a public page, change expression. There is **no** action to send, approve, share or delete, and private pages and messages are never given to the AI. Words of danger bring up 112, 181 and 14416 without waiting for the AI.
+
+What leaves the site while she talks: her voice or typed words, the contents of the form Asha is helping with, the text of public pages, and whether she is signed in as a Member or Volunteer. SheRise stores none of the conversation. The provider's own terms apply to its side.
+
 ## Run it
 
 You need Node.js 22 (or 20.19 and newer).

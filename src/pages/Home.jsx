@@ -12,6 +12,8 @@ import { CATEGORIES } from "../lib/categories";
 import { Reveal } from "../lib/motion";
 import { setHandoff } from "../lib/session";
 import { useVoice } from "../lib/voice";
+import { useCompanion } from "../companion/CompanionContext";
+import { companionText } from "../companion/text";
 
 // Big pictures first: these eight open everything a woman needs, without reading.
 const TILES = [
@@ -20,7 +22,8 @@ const TILES = [
 ];
 
 function Home({ onTour }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const companion = useCompanion();
   const voice = useVoice();
   const { user } = useAccount();
   const [greeting, setGreeting] = useState("wave");
@@ -47,7 +50,10 @@ function Home({ onTour }) {
               <button type="button" onClick={onTour} className="link min-h-[44px] py-2">{t("tour.start")}</button>
             </p>
           </div>
-          <Guide name="asha" action={greeting} enter className="mx-auto h-[300px] w-full max-w-md sm:h-[500px]" />
+          <div className="relative">
+            <Guide name="asha" action={greeting} enter className="mx-auto h-[300px] w-full max-w-md sm:h-[500px]" />
+            {companion.available ? <button type="button" onClick={companion.open} className="btn absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap bg-[#4a3fa3] text-lg text-white shadow-lift hover:bg-[#372e80]"><Icon name="mic" />{companionText(language)("open")}</button> : null}
+          </div>
         </div>
       </section>
 
