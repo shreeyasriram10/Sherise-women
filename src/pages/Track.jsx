@@ -16,6 +16,8 @@ function Track() {
   const [code, setCode] = useState(() => peekHandoff().code ?? "");
   const [request, setRequest] = useState(null);
   const [error, setError] = useState("");
+  // Kept apart, so a background refresh cannot hide that her own action failed.
+  const [actionError, setActionError] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleted, setDeleted] = useState(false);
 
@@ -41,11 +43,11 @@ function Track() {
   }, [code]);
 
   const run = async (action) => {
-    setError("");
-    try { return await action(); } catch (problem) { setError(errorText(problem)); return null; }
+    setActionError("");
+    try { return await action(); } catch (problem) { setActionError(errorText(problem)); return null; }
   };
 
-  const close = () => { setCode(""); setRequest(null); setInput(""); setConfirmDelete(false); };
+  const close = () => { setCode(""); setRequest(null); setInput(""); setConfirmDelete(false); setActionError(""); };
 
   const changeConsent = () => run(async () => setRequest(await api.setConsent(code, !request.escalationConsent)));
   const remove = () => run(async () => { await api.deleteRequest(code); close(); setDeleted(true); });
@@ -110,6 +112,7 @@ function Track() {
             ) : (
               <>
                 <p className="mt-2">{request.escalationConsent ? t("track.shareYes") : t("track.shareNo")}</p>
+                {actionError && !confirmDelete ? <div className="mt-4"><Notice>{actionError}</Notice></div> : null}
                 {closed ? null : <button type="button" onClick={changeConsent} className="btn-quiet mt-4">{request.escalationConsent ? t("track.stop") : t("track.allow")}</button>}
               </>
             )}
@@ -130,6 +133,7 @@ function Track() {
           {request.escalation ? null : confirmDelete ? (
             <section className="panel" role="alertdialog" aria-label={t("track.delete")}>
               <p className="font-semibold">{t("track.deleteAsk")}</p>
+              {actionError ? <div className="mt-4"><Notice>{actionError}</Notice></div> : null}
               <div className="mt-4 flex flex-wrap gap-3">
                 <button type="button" onClick={remove} className="btn-alert">{t("track.deleteYes")}</button>
                 <button type="button" onClick={() => setConfirmDelete(false)} className="btn-quiet">{t("track.keep")}</button>

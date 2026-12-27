@@ -10,9 +10,11 @@ const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
  */
 export function createBlobStore({ pathname = "sherise/store.json", client = vercelBlob } = {}) {
   async function load() {
-    const found = await client.get(pathname, { access: "private", useCache: false });
+    // Ask for it uncompressed: compression turns the version label "x" into W/"x",
+    // which a conditional save then never matches.
+    const found = await client.get(pathname, { access: "private", useCache: false, headers: { "accept-encoding": "identity" } });
     if (!found) return { data: { volunteers: [], cases: [] }, etag: null };
-    return { data: await new Response(found.stream).json(), etag: found.blob.etag };
+    return { data: await new Response(found.stream).json(), etag: found.blob.etag.replace(/^W\//, "") };
   }
 
   return {
